@@ -1,75 +1,81 @@
 # Sahmlot E-Commerce — Full-Stack Project
 
-A full-stack e-commerce application built with:
+A modern, full-stack luxury e-commerce platform built with:
 
-- **Frontend**: Next.js 16 + Tailwind CSS + TypeScript
-- **Backend**: Express.js + Sequelize ORM
+- **Frontend**: Next.js 16 + Tailwind CSS v4 + TypeScript + TanStack Query v5 + Zustand
+- **Backend**: Express.js + Sequelize ORM + Swagger OpenAPI 3.0
 - **Database**: PostgreSQL 15
+- **Payment & Storage**: Stripe API + Cloudinary SDK
 
 ---
 
 ## 🚀 Quick Start (Docker — One Command)
+
+To build and launch the entire platform (Database + Express API + Next.js Web App):
 
 ```bash
 # 1. Clone the repository
 git clone <your-repo-url> full-stack
 cd full-stack
 
-# 2. Copy environment variables and fill in your secrets
+# 2. Copy environment variables
 cp .env.example .env
-# → Edit .env with your Cloudinary and Stripe keys
 
-# 3. Start everything (database + API + frontend)
+# 3. Launch full stack with Docker Compose
 docker compose up --build
 ```
 
-That's it. Docker will:
-1. Start a **PostgreSQL 15** database
-2. Build and start the **Express API** on `http://localhost:3001`
-3. Build and start the **Next.js frontend** on `http://localhost:3000`
+Docker will automatically:
+1. Start **PostgreSQL 15** on `localhost:5432` with healthcheck verification.
+2. Build and start **Express REST API** on `http://localhost:3001`.
+3. Build and start **Next.js Frontend** on `http://localhost:3000`.
 
 ---
 
-## 🌐 Service URLs
+## 🌐 Service & Documentation Links
 
-| Service    | URL                              |
-|------------|----------------------------------|
-| Frontend   | http://localhost:3000            |
-| API        | http://localhost:3001/v1/api     |
-| Admin      | http://localhost:3000/admin      |
-| PostgreSQL | localhost:5432                   |
+| Service | Location | Description |
+|---|---|---|
+| **Frontend Web App** | `http://localhost:3000` | Storefront & Customer Portal |
+| **Admin Dashboard** | `http://localhost:3000/admin` | Store Management Portal |
+| **Swagger API Docs** | `http://localhost:3001/api-docs` | OpenAPI 3.0 Interactive Documentation |
+| **Express API Base** | `http://localhost:3001/v1/api` | REST API Base Endpoint |
+| **PostgreSQL Database** | `localhost:5432` | Relational Database |
 
 ---
 
-## ⚙️ Environment Variables
+## 📚 Detailed Documentation
 
-All environment variables are managed from a **single `.env` file at the root** of this folder.
+- 🛠️ [Backend API Documentation](docs/BACKEND_API_DOCUMENTATION.md)
+- 🎨 [Frontend Application Documentation](docs/FRONTEND_DOCUMENTATION.md)
+
+---
+
+## ⚙️ Environment Configuration
+
+All environment variables are managed from a single `.env` file at the repository root:
 
 ```bash
 cp .env.example .env
 ```
-
-Key variables to configure:
 
 | Variable | Description |
 |---|---|
 | `JWT_ACCESS_SECRET` | Secret key for access tokens |
 | `JWT_REFRESH_SECRET` | Secret key for refresh tokens |
-| `CLOUDINARY_CLOUD_NAME` | Cloudinary cloud name (image uploads) |
-| `CLOUDINARY_API_KEY` | Cloudinary API key |
-| `CLOUDINARY_API_SECRET` | Cloudinary API secret |
-| `STRIPE_SECRET_KEY` | Stripe secret key (payments) |
-| `STRIPE_WEBHOOK_SECRET` | Stripe webhook secret |
+| `CLOUDINARY_CLOUD_NAME` | Cloudinary cloud account name |
+| `CLOUDINARY_API_KEY` | Cloudinary API Key |
+| `CLOUDINARY_API_SECRET` | Cloudinary API Secret |
+| `STRIPE_SECRET_KEY` | Stripe secret key for payment processing |
+| `STRIPE_WEBHOOK_SECRET` | Stripe webhook signature secret |
 | `NEXT_PUBLIC_API_URL` | Public API URL (default: `http://localhost:3001/v1/api`) |
 
 ---
 
-## 🛠 Development (Without Docker)
-
-If you want to run services locally without Docker:
+## 🛠 Local Development (Without Docker)
 
 ```bash
-# Terminal 1 — PostgreSQL (must be running locally or via Docker)
+# Terminal 1 — Database (PostgreSQL)
 docker run -e POSTGRES_DB=sneaker_db -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=postgres -p 5432:5432 postgres:15-alpine
 
 # Terminal 2 — Express API
@@ -85,32 +91,27 @@ pnpm run dev
 
 ---
 
-## 📦 Docker Commands Reference
+## 📦 Useful Docker Commands
 
 ```bash
-# Start all services (build if needed)
+# Build and run all services
 docker compose up --build
 
-# Start in background
+# Run in background mode
 docker compose up --build -d
 
-# Stop all services
-docker compose down
-
-# Stop and remove volumes (wipes DB data)
-docker compose down -v
-
-# View logs
+# View live logs
 docker compose logs -f
 
 # View logs for a specific service
 docker compose logs -f api
 docker compose logs -f frontend
-docker compose logs -f postgres
 
-# Rebuild a single service
-docker compose build api
-docker compose build frontend
+# Stop containers
+docker compose down
+
+# Stop and wipe database volume
+docker compose down -v
 ```
 
 ---
@@ -119,17 +120,26 @@ docker compose build frontend
 
 ```
 full-stack/
-├── docker-compose.yml            ← Run everything with one command
-├── .env.example                  ← Copy to .env and fill in secrets
-├── .env                          ← Your local secrets (git-ignored)
-├── ecommerce-shop/               ← Next.js frontend
+├── docker-compose.yml                  ← One-command Docker orchestration
+├── .env.example                        ← Global environment template
+├── docs/                               ← System documentation
+│   ├── BACKEND_API_DOCUMENTATION.md    ← REST API & Swagger guide
+│   └── FRONTEND_DOCUMENTATION.md       ← Next.js architecture guide
+├── ecommerce-shop/                     ← Next.js Frontend App
 │   ├── Dockerfile
-│   ├── app/
-│   ├── components/
+│   ├── app/                            ← App Router pages & loading.tsx
+│   ├── components/                     ← Square design UI components
+│   ├── context/                        ← API-synced Cart & Wishlist context
+│   ├── hooks/                          ← TanStack Query v5 hooks
 │   └── ...
-└── -api-sahmlot-ecmmerce-express.js/  ← Express API
+└── -api-sahmlot-ecmmerce-express.js/        ← Express API App
     ├── Dockerfile
     ├── app.js
     ├── src/
+    │   ├── config/swagger.config.js    ← Swagger OpenAPI specification
+    │   ├── controllers/
+    │   ├── models/
+    │   ├── routes/
+    │   └── services/
     └── ...
 ```

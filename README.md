@@ -44,8 +44,9 @@ Docker will automatically:
 
 ---
 
-## 📚 Detailed Documentation
+## 📚 Detailed Documentation & Demo Resources
 
+- 📐 [System Architecture & ER Diagrams (SA & ERD)](docs/SYSTEM_ARCHITECTURE_AND_ERD.md)
 - 🛠️ [Backend API Documentation](docs/BACKEND_API_DOCUMENTATION.md)
 - 🎨 [Frontend Application Documentation](docs/FRONTEND_DOCUMENTATION.md)
 

@@ -40,6 +40,29 @@ Docker automatically performs the following:
 
 ---
 
+## 👑 Managing User Roles (Promoting Users to Admin)
+
+By default, newly registered users are assigned the `USER` role. To access the **Admin Dashboard** (`http://localhost:3000/admin`), you can promote any registered user to an `ADMIN`:
+
+### Option 1: Via Docker Command (Recommended — 1 Command)
+Run this command in your terminal while Docker containers are running:
+
+```bash
+docker exec sahmlot-postgres psql -U postgres -d sneaker_db -c "UPDATE user_tbs SET role = 'ADMIN' WHERE email = 'your_email@example.com';"
+```
+
+### Option 2: Via Database GUI (TablePlus, DBeaver, Postico, etc.)
+1. Connect to PostgreSQL using your GUI database client:
+   - **Host**: `localhost` | **Port**: `5432`
+   - **Database**: `sneaker_db` | **User**: `postgres` | **Password**: `postgres`
+2. Open table **`user_tbs`**.
+3. Find your user by `email` and change the `role` column from `'USER'` to `'ADMIN'`.
+
+*(Note: After updating the role in the database, log out and log back in on the frontend to refresh your JWT authentication session).*
+
+
+---
+
 ## 🐋 Docker Architecture & Best Practices
 
 The repository includes a state-of-the-art Docker configuration designed for both local development speed and production efficiency:

@@ -41,8 +41,8 @@ services:
   # ----------------------------------------------------------------------------
   api:
     build:
-      context: ./-api-sahmlot-ecmmerce-express.js
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: apps/api/Dockerfile
       # Use "development" stage for auto-reload or "runner" stage for production testing
       target: development
     container_name: sahmlot-api
@@ -54,9 +54,9 @@ services:
       - "3001:3001"
     volumes:
       # Mount host source code into container for live-reloading
-      - ./-api-sahmlot-ecmmerce-express.js:/app
+      - ./apps/api:/workspace/apps/api
       # Anonymous/Named volume for node_modules to avoid host OS binding conflicts
-      - backend_node_modules:/app/node_modules
+      - backend_node_modules:/workspace/node_modules
     env_file:
       - .env
     environment:
@@ -83,8 +83,8 @@ services:
   # ----------------------------------------------------------------------------
   frontend:
     build:
-      context: ./ecommerce-shop
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: apps/web/Dockerfile
       # Use "development" stage for auto-reload or "runner" stage for production testing
       target: development
       args:
@@ -97,11 +97,11 @@ services:
       - "3000:3000"
     volumes:
       # Mount host source code for Next.js Fast Refresh
-      - ./ecommerce-shop:/app
+      - ./apps/web:/workspace/apps/web
       # Named volume for container-specific node_modules (prevents OS conflicts)
-      - frontend_node_modules:/app/node_modules
+      - frontend_node_modules:/workspace/node_modules
       # Dedicated volume for Next.js cache directory
-      - frontend_next:/app/.next
+      - frontend_next:/workspace/apps/web/.next
     env_file:
       - .env
     environment:

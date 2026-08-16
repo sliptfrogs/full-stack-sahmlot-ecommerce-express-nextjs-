@@ -1,0 +1,1057 @@
+{
+	"info": {
+		"_postman_id": "sahmlot-ecommerce-api-collection",
+		"name": "Sahmlot E-Commerce API",
+		"description": "Complete Postman Collection for Sahmlot E-Commerce API with Stripe Payments, User Profile, Address, Products, Product Variants, Cart, Orders, Admin Dashboard, and more.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:3000/v1/api",
+			"type": "string"
+		},
+		{
+			"key": "accessToken",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "refreshToken",
+			"value": "",
+			"type": "string"
+		}
+	],
+	"item": [
+		{
+			"name": "🔐 Auth",
+			"item": [
+				{
+					"name": "Register User",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"user@example.com\",\n  \"password_hash\": \"password123\",\n  \"first_name\": \"John\",\n  \"last_name\": \"Doe\",\n  \"phone_number\": \"+1234567890\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/register",
+							"host": ["{{baseUrl}}"],
+							"path": ["auth", "register"]
+						}
+					}
+				},
+				{
+					"name": "Login",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (jsonData.success && jsonData.data && jsonData.data.tokens) {",
+									"    pm.collectionVariables.set('accessToken', jsonData.data.tokens.accessToken);",
+									"    pm.collectionVariables.set('refreshToken', jsonData.data.tokens.refreshToken);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"user@example.com\",\n  \"password_hash\": \"password123\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/login",
+							"host": ["{{baseUrl}}"],
+							"path": ["auth", "login"]
+						}
+					}
+				},
+				{
+					"name": "Refresh Token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (jsonData.success && jsonData.data && jsonData.data.accessToken) {",
+									"    pm.collectionVariables.set('accessToken', jsonData.data.accessToken);",
+									"    pm.collectionVariables.set('refreshToken', jsonData.data.refreshToken);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{refreshToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/auth/refresh",
+							"host": ["{{baseUrl}}"],
+							"path": ["auth", "refresh"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "👤 User",
+			"item": [
+				{
+					"name": "Get Profile (Me)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/user/me",
+							"host": ["{{baseUrl}}"],
+							"path": ["user", "me"]
+						}
+					}
+				},
+				{
+					"name": "Update Profile",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"first_name\": \"Johnathan\",\n  \"last_name\": \"Doe\",\n  \"phone_number\": \"+1987654321\",\n  \"avatar_url\": \"https://res.cloudinary.com/demo/image/upload/sample.jpg\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/user/profile",
+							"host": ["{{baseUrl}}"],
+							"path": ["user", "profile"]
+						}
+					}
+				},
+				{
+					"name": "Change Password",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"old_password\": \"password123\",\n  \"new_password\": \"newpassword456\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/user/change-password",
+							"host": ["{{baseUrl}}"],
+							"path": ["user", "change-password"]
+						}
+					}
+				},
+				{
+					"name": "Get All Users [ADMIN]",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/user",
+							"host": ["{{baseUrl}}"],
+							"path": ["user"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "📍 Address",
+			"item": [
+				{
+					"name": "Get Saved Address",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/address",
+							"host": ["{{baseUrl}}"],
+							"path": ["address"]
+						}
+					}
+				},
+				{
+					"name": "Create Address",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"address_one\": \"123 Main Street\",\n  \"address_two\": \"Apt 4B\",\n  \"city\": \"Phnom Penh\",\n  \"state\": \"Central\",\n  \"zip_code\": \"12000\",\n  \"country\": \"KH\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/address",
+							"host": ["{{baseUrl}}"],
+							"path": ["address"]
+						}
+					}
+				},
+				{
+					"name": "Update Address",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"address_one\": \"456 Boulevard St\",\n  \"city\": \"Phnom Penh\",\n  \"country\": \"KH\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/address",
+							"host": ["{{baseUrl}}"],
+							"path": ["address"]
+						}
+					}
+				},
+				{
+					"name": "Delete Address",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/address",
+							"host": ["{{baseUrl}}"],
+							"path": ["address"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "📦 Products",
+			"item": [
+				{
+					"name": "Get Available Filter Options",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/product/filter-options",
+							"host": ["{{baseUrl}}"],
+							"path": ["product", "filter-options"]
+						}
+					}
+				},
+				{
+					"name": "Search / Filter Products",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/product/search?q=&size=L,M&color=Black,Yellow&min_price=0&max_price=500&sort_by=recommended&page=1&limit=20",
+							"host": ["{{baseUrl}}"],
+							"path": ["product", "search"],
+							"query": [
+								{ "key": "q", "value": "", "disabled": true },
+								{ "key": "category_id", "value": "1", "disabled": true },
+								{ "key": "brand_id", "value": "1", "disabled": true },
+								{ "key": "size", "value": "L,M" },
+								{ "key": "color", "value": "Black,Yellow" },
+								{ "key": "min_price", "value": "0" },
+								{ "key": "max_price", "value": "500" },
+								{ "key": "sort_by", "value": "recommended", "description": "recommended | newest | most_popular | top_rated | low_to_high | high_to_low" },
+								{ "key": "page", "value": "1" },
+								{ "key": "limit", "value": "20" }
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Popular Products",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/product/popular",
+							"host": ["{{baseUrl}}"],
+							"path": ["product", "popular"]
+						}
+					}
+				},
+				{
+					"name": "Get All Products",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/product",
+							"host": ["{{baseUrl}}"],
+							"path": ["product"]
+						}
+					}
+				},
+				{
+					"name": "Get Product by ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/product/1",
+							"host": ["{{baseUrl}}"],
+							"path": ["product", "1"]
+						}
+					}
+				},
+				{
+					"name": "Create Product [ADMIN]",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{ "key": "title", "value": "Classic Runner Sneaker", "type": "text" },
+								{ "key": "slug", "value": "classic-runner-sneaker", "type": "text" },
+								{ "key": "description", "value": "Premium comfortable running sneaker.", "type": "text" },
+								{ "key": "category_id", "value": "1", "type": "text" },
+								{ "key": "brand_id", "value": "1", "type": "text" },
+								{ "key": "material", "value": "Mesh & Leather", "type": "text" },
+								{ "key": "fit", "value": "True to size", "type": "text" },
+								{ "key": "status", "value": "ACTIVE", "type": "text" },
+								{ "key": "is_featured", "value": "true", "type": "text" },
+								{ "key": "thumbnail", "type": "file", "src": [] }
+							]
+						},
+						"url": {
+							"raw": "{{baseUrl}}/product",
+							"host": ["{{baseUrl}}"],
+							"path": ["product"]
+						}
+					}
+				},
+				{
+					"name": "Update Product [ADMIN]",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{ "key": "title", "value": "Classic Runner Sneaker v2", "type": "text" },
+								{ "key": "is_featured", "value": "true", "type": "text" }
+							]
+						},
+						"url": {
+							"raw": "{{baseUrl}}/product/1",
+							"host": ["{{baseUrl}}"],
+							"path": ["product", "1"]
+						}
+					}
+				},
+				{
+					"name": "Delete Product [ADMIN]",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/product/1",
+							"host": ["{{baseUrl}}"],
+							"path": ["product", "1"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "🎨 Product Variants",
+			"item": [
+				{
+					"name": "Get All Variants",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/product-variant?product_id=1&color=White&size=M&page=1&limit=20",
+							"host": ["{{baseUrl}}"],
+							"path": ["product-variant"],
+							"query": [
+								{ "key": "product_id", "value": "1" },
+								{ "key": "color", "value": "White", "disabled": true },
+								{ "key": "size", "value": "M", "disabled": true },
+								{ "key": "page", "value": "1" },
+								{ "key": "limit", "value": "20" }
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Variants by Product ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/product-variant/product/1",
+							"host": ["{{baseUrl}}"],
+							"path": ["product-variant", "product", "1"]
+						}
+					}
+				},
+				{
+					"name": "Get Variant by ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/product-variant/1",
+							"host": ["{{baseUrl}}"],
+							"path": ["product-variant", "1"]
+						}
+					}
+				},
+				{
+					"name": "Create Variant [ADMIN]",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"product_id\": 1,\n  \"sku\": \"RUNNER-WHT-42\",\n  \"color\": \"White\",\n  \"color_hex\": \"#FFFFFF\",\n  \"size\": \"M\",\n  \"price_cents\": 4999,\n  \"compare_at_price_cents\": 6999,\n  \"stock_quantity\": 100,\n  \"image_url\": \"https://res.cloudinary.com/demo/image/upload/sample.jpg\",\n  \"barcode\": \"123456789\",\n  \"weight_grams\": 350,\n  \"is_active\": true\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/product-variant",
+							"host": ["{{baseUrl}}"],
+							"path": ["product-variant"]
+						}
+					}
+				},
+				{
+					"name": "Update Variant by ID [ADMIN]",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"price_cents\": 4499,\n  \"stock_quantity\": 85,\n  \"is_active\": true\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/product-variant/1",
+							"host": ["{{baseUrl}}"],
+							"path": ["product-variant", "1"]
+						}
+					}
+				},
+				{
+					"name": "Delete Variant by ID [ADMIN]",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/product-variant/1",
+							"host": ["{{baseUrl}}"],
+							"path": ["product-variant", "1"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "🛒 Cart",
+			"item": [
+				{
+					"name": "Get Cart",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/cart",
+							"host": ["{{baseUrl}}"],
+							"path": ["cart"]
+						}
+					}
+				},
+				{
+					"name": "Add Item to Cart",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"product_id\": 1,\n  \"quantity\": 2\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/cart",
+							"host": ["{{baseUrl}}"],
+							"path": ["cart"]
+						}
+					}
+				},
+				{
+					"name": "Update Cart Item Quantity",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"quantity\": 1\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/cart/1",
+							"host": ["{{baseUrl}}"],
+							"path": ["cart", "1"]
+						}
+					}
+				},
+				{
+					"name": "Remove Item from Cart",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/cart/1",
+							"host": ["{{baseUrl}}"],
+							"path": ["cart", "1"]
+						}
+					}
+				},
+				{
+					"name": "Clear All Cart Items",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/cart",
+							"host": ["{{baseUrl}}"],
+							"path": ["cart"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "📋 Orders",
+			"item": [
+				{
+					"name": "Checkout (Create Order)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"items\": [\n    {\n      \"product_id\": 1,\n      \"quantity\": 2\n    }\n  ],\n  \"payment_method\": \"STRIPE\",\n  \"email\": \"user@example.com\",\n  \"phone\": \"+1234567890\",\n  \"shipping_first_name\": \"John\",\n  \"shipping_last_name\": \"Doe\",\n  \"shipping_address\": \"123 Main Street\",\n  \"shipping_city\": \"Phnom Penh\",\n  \"shipping_country\": \"KH\",\n  \"notes\": \"Please leave package at the front door\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/orders/checkout",
+							"host": ["{{baseUrl}}"],
+							"path": ["orders", "checkout"]
+						}
+					}
+				},
+				{
+					"name": "Get User Orders",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/orders/checkouts",
+							"host": ["{{baseUrl}}"],
+							"path": ["orders", "checkouts"]
+						}
+					}
+				},
+				{
+					"name": "Get Order by ID",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/orders/1",
+							"host": ["{{baseUrl}}"],
+							"path": ["orders", "1"]
+						}
+					}
+				},
+				{
+					"name": "Get All Orders [ADMIN]",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/orders/admin/all?status=PAID&page=1&limit=20",
+							"host": ["{{baseUrl}}"],
+							"path": ["orders", "admin", "all"],
+							"query": [
+								{ "key": "status", "value": "PAID" },
+								{ "key": "page", "value": "1" },
+								{ "key": "limit", "value": "20" }
+							]
+						}
+					}
+				},
+				{
+					"name": "Update Order Status [ADMIN]",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"status\": \"PROCESSING\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/orders/admin/1/status",
+							"host": ["{{baseUrl}}"],
+							"path": ["orders", "admin", "1", "status"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "💳 Payments (Stripe)",
+			"item": [
+				{
+					"name": "Create Stripe Checkout Session",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"orderId\": 1\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/payment/checkout",
+							"host": ["{{baseUrl}}"],
+							"path": ["payment", "checkout"]
+						}
+					}
+				},
+				{
+					"name": "Get Payment by Order ID",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/payment/order/1",
+							"host": ["{{baseUrl}}"],
+							"path": ["payment", "order", "1"]
+						}
+					}
+				},
+				{
+					"name": "Get All Payments [ADMIN]",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/payment/admin/all?status=PAID&method=STRIPE&page=1&limit=20",
+							"host": ["{{baseUrl}}"],
+							"path": ["payment", "admin", "all"]
+						}
+					}
+				},
+				{
+					"name": "Refund Payment [ADMIN]",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"paymentId\": 1\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/payment/refund",
+							"host": ["{{baseUrl}}"],
+							"path": ["payment", "refund"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "📊 Admin Dashboard",
+			"item": [
+				{
+					"name": "Get Dashboard Analytics [ADMIN]",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/admin/dashboard",
+							"host": ["{{baseUrl}}"],
+							"path": ["admin", "dashboard"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "🏷️ Categories & Brands & Collections",
+			"item": [
+				{
+					"name": "Get All Categories",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/category",
+							"host": ["{{baseUrl}}"],
+							"path": ["category"]
+						}
+					}
+				},
+				{
+					"name": "Create Category [ADMIN]",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{accessToken}}" },
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Sneakers\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/category",
+							"host": ["{{baseUrl}}"],
+							"path": ["category"]
+						}
+					}
+				},
+				{
+					"name": "Get All Brands",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/brand",
+							"host": ["{{baseUrl}}"],
+							"path": ["brand"]
+						}
+					}
+				},
+				{
+					"name": "Create Brand [ADMIN]",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{accessToken}}" },
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Nike\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/brand",
+							"host": ["{{baseUrl}}"],
+							"path": ["brand"]
+						}
+					}
+				},
+				{
+					"name": "Get All Collections",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/collection",
+							"host": ["{{baseUrl}}"],
+							"path": ["collection"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "❤️ Wishlist & Favorites & Likes",
+			"item": [
+				{
+					"name": "Get Wishlist",
+					"request": {
+						"method": "GET",
+						"header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+						"url": { "raw": "{{baseUrl}}/wishlist", "host": ["{{baseUrl}}"], "path": ["wishlist"] }
+					}
+				},
+				{
+					"name": "Add to Wishlist",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{accessToken}}" },
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": { "mode": "raw", "raw": "{\n  \"product_id\": 1\n}" },
+						"url": { "raw": "{{baseUrl}}/wishlist", "host": ["{{baseUrl}}"], "path": ["wishlist"] }
+					}
+				},
+				{
+					"name": "Remove from Wishlist",
+					"request": {
+						"method": "DELETE",
+						"header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+						"url": { "raw": "{{baseUrl}}/wishlist/1", "host": ["{{baseUrl}}"], "path": ["wishlist", "1"] }
+					}
+				},
+				{
+					"name": "Like Product",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{accessToken}}" },
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": { "mode": "raw", "raw": "{\n  \"product_id\": 1\n}" },
+						"url": { "raw": "{{baseUrl}}/like", "host": ["{{baseUrl}}"], "path": ["like"] }
+					}
+				}
+			]
+		},
+		{
+			"name": "⭐ Reviews",
+			"item": [
+				{
+					"name": "Get Reviews for Product",
+					"request": {
+						"method": "GET",
+						"url": { "raw": "{{baseUrl}}/review/1", "host": ["{{baseUrl}}"], "path": ["review", "1"] }
+					}
+				},
+				{
+					"name": "Create Review",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{accessToken}}" },
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"product_id\": 1,\n  \"rating\": 5,\n  \"comment\": \"Excellent quality, highly recommended!\"\n}"
+						},
+						"url": { "raw": "{{baseUrl}}/review", "host": ["{{baseUrl}}"], "path": ["review"] }
+					}
+				}
+			]
+		},
+		{
+			"name": "🏥 Health Check",
+			"item": [
+				{
+					"name": "Health Check",
+					"request": {
+						"method": "GET",
+						"url": { "raw": "http://localhost:3000/health", "protocol": "http", "host": ["localhost"], "port": "3000", "path": ["health"] }
+					}
+				}
+			]
+		}
+	]
+}

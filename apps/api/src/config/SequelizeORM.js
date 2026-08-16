@@ -5,7 +5,7 @@ import { fileURLToPath } from 'url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const env = process.env.NODE_ENV || 'development';
-const envFile = env === 'production' ? '.env.production' : '.env.dev';
+const envFile = env === 'production' ? '.env.production' : '.env';
 
 dotenv.config({ path: path.resolve(__dirname, '../../', envFile) });
 

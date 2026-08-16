@@ -35,6 +35,7 @@ help:
 
 bootstrap:
 	@echo "🚀 Bootstrapping the project..."
+	@if [ ! -f .env ]; then cp .env.example .env; echo "✅ Created .env"; fi
 	@if [ ! -f apps/api/.env ]; then cp apps/api/.env.example apps/api/.env; echo "✅ Created apps/api/.env"; fi
 	@if [ ! -f apps/web/.env.local ]; then touch apps/web/.env.local; echo "NEXT_PUBLIC_API_URL=http://localhost:3001/v1/api" > apps/web/.env.local; echo "✅ Created apps/web/.env.local"; fi
 	@echo "📦 Installing dependencies..."
@@ -68,8 +69,7 @@ migrate:
 	npm run migrate:categories --workspace=apps/api
 
 up:
-	docker compose up -d
-	$(MAKE) docker-migrate
+	docker compose up -d --build
 
 down:
 	docker compose down
@@ -85,7 +85,6 @@ ps:
 
 rebuild:
 	docker compose up -d --build
-	$(MAKE) docker-migrate
 
 docker-migrate:
 	docker compose exec api npm run migrate:categories

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence, Variants } from "framer-motion";
 import {
   ArrowUpRight,
@@ -22,7 +22,23 @@ import { useOrders } from "@/hooks/useOrders";
 import { useAuthStore } from "@/store/authStore";
 import { megaMenus as fallbackMenus } from "@/data/menu";
 import { useNavMenus } from "@/hooks/useNavMenus";
+import { useCategoryTree, useProductFacets } from "@/hooks/useCategories";
 import { cn } from "@/lib/utils";
+
+type ShopDepartment = "men" | "women";
+
+const SHOP_DEPARTMENT_KEY = "sahmlot-shop-department";
+
+const departmentFromPath = (path: string): ShopDepartment | null => {
+  const department = path.split("/").filter(Boolean)[1];
+  return department === "men" || department === "women" ? department : null;
+};
+
+const titleCase = (value: string) =>
+  value
+    .split("-")
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(" ");
 
 const Logo = ({ onClick }: { onClick?: () => void }) => (
   <Link
@@ -114,7 +130,7 @@ const Header = () => {
   const router = useRouter();
   const pathname = usePathname();
   const { data: navMenus } = useNavMenus();
-  const megaMenus = navMenus || fallbackMenus;
+  const categoryTree = useCategoryTree();
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -122,11 +138,121 @@ const Header = () => {
   const [activeMenu, setActiveMenu] = useState<string | null>(null);
   const [mobileExpanded, setMobileExpanded] = useState<string | null>(null);
   const [mounted, setMounted] = useState(false);
+  const [shopDepartment, setShopDepartment] =
+    useState<ShopDepartment>("men");
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const facets = useProductFacets(shopDepartment);
+
+  const selectDepartment = (department: ShopDepartment) => {
+    setShopDepartment(department);
+    localStorage.setItem(SHOP_DEPARTMENT_KEY, department);
+  };
+
+  const megaMenus = useMemo(() => {
+    const menus = navMenus || fallbackMenus;
+    const selectedRoot = categoryTree.data?.find(
+      (category) => category.slug === shopDepartment
+    );
+    const childLinks = (selectedRoot?.children ?? []).map((category) => ({
+      label: category.name,
+      slug: category.slug,
+    }));
+    const departmentLabel = titleCase(shopDepartment);
+
+    return menus.map((menu) => {
+      const id = menu.id.toLowerCase();
+      const categoryMenu = (badge?: "New" | "Sale") => {
+        const destination = `/clothing/${shopDepartment}${badge ? `?badge=${badge}` : ""}`;
+        return {
+          ...menu,
+          to: destination,
+          feature: menu.feature
+            ? { ...menu.feature, to: destination }
+            : undefined,
+          columns: [
+            {
+              heading: `${departmentLabel}${badge ? ` ${badge}` : " Clothing"}`,
+              links: [
+                {
+                  label: `All ${badge ? `${departmentLabel} ${badge}` : departmentLabel}`,
+                  to: destination,
+                },
+                ...childLinks.map((category) => ({
+                  label: category.label,
+                  to: `/clothing/${shopDepartment}/${category.slug}${badge ? `?badge=${badge}` : ""}`,
+                })),
+              ],
+            },
+          ],
+        };
+      };
+
+      if (id === "new") return categoryMenu("New");
+      if (id === "clothing") return categoryMenu();
+      if (id === "sale") return categoryMenu("Sale");
+
+      if (id === "collections") {
+        return {
+          ...menu,
+          to: `/clothing/${shopDepartment}`,
+          feature: menu.feature
+            ? { ...menu.feature, to: `/clothing/${shopDepartment}` }
+            : undefined,
+          columns: [
+            {
+              heading: `${departmentLabel} Collections`,
+              links: [
+                {
+                  label: `All ${departmentLabel}`,
+                  to: `/clothing/${shopDepartment}`,
+                },
+                ...(facets.data?.collections ?? []).map((collection) => ({
+                  label: collection.name,
+                  to: `/clothing/${shopDepartment}?collection=${collection.id}`,
+                })),
+              ],
+            },
+          ],
+        };
+      }
+
+      if (id === "men" || id === "women") {
+        const department = id as ShopDepartment;
+        const root = categoryTree.data?.find(
+          (category) => category.slug === department
+        );
+        return {
+          ...menu,
+          to: `/clothing/${department}`,
+          columns: [
+            {
+              heading: `Shop ${titleCase(department)}`,
+              links: [
+                {
+                  label: `All ${titleCase(department)}`,
+                  to: `/clothing/${department}`,
+                },
+                ...(root?.children ?? []).map((category) => ({
+                  label: category.name,
+                  to: `/clothing/${department}/${category.slug}`,
+                })),
+              ],
+            },
+          ],
+        };
+      }
+
+      return menu;
+    });
+  }, [categoryTree.data, facets.data?.collections, navMenus, shopDepartment]);
 
   useEffect(() => {
     setMounted(true);
+    const savedDepartment = localStorage.getItem(SHOP_DEPARTMENT_KEY);
+    if (savedDepartment === "men" || savedDepartment === "women") {
+      setShopDepartment(savedDepartment);
+    }
   }, []);
 
   // Determine active route based on pathname
@@ -148,6 +274,12 @@ const Header = () => {
     setActiveMenu(null);
     setMobileOpen(false);
     setSearchOpen(false);
+
+    const routeDepartment = departmentFromPath(pathname);
+    if (routeDepartment) {
+      setShopDepartment(routeDepartment);
+      localStorage.setItem(SHOP_DEPARTMENT_KEY, routeDepartment);
+    }
   }, [pathname]);
 
   useEffect(() => {
@@ -228,6 +360,12 @@ const Header = () => {
                 >
                   <Link
                     href={m.to}
+                    onClick={() => {
+                      setActiveMenu(null);
+                      if (m.id === "men" || m.id === "women") {
+                        selectDepartment(m.id);
+                      }
+                    }}
                     aria-current={isRouteActive ? "page" : undefined}
                     className={cn(
                       "group relative inline-flex items-center gap-1.5 px-4 py-2 text-[12px] font-medium uppercase tracking-[0.2em] transition-colors duration-200",
@@ -366,6 +504,41 @@ const Header = () => {
                 if (m.id !== activeMenu || !m.columns) return null;
                 return (
                   <div key={m.id} className="container-page py-10">
+                    {["new", "clothing", "collections", "sale"].includes(
+                      m.id
+                    ) && (
+                      <div className="mb-8 flex items-center justify-between border-b border-border/60 pb-5">
+                        <div>
+                          <p className="text-[10px] font-semibold uppercase tracking-[0.25em] text-muted-foreground">
+                            Shopping for
+                          </p>
+                          <p className="mt-1 text-sm font-medium">
+                            Showing {titleCase(shopDepartment)} categories
+                          </p>
+                        </div>
+                        <div
+                          className="inline-flex border border-border/80 bg-secondary/30 p-1"
+                          aria-label="Choose shopping department"
+                        >
+                          {(["men", "women"] as const).map((department) => (
+                            <button
+                              key={department}
+                              type="button"
+                              onClick={() => selectDepartment(department)}
+                              className={cn(
+                                "px-5 py-2 text-[10px] font-bold uppercase tracking-[0.18em] transition-colors",
+                                shopDepartment === department
+                                  ? "bg-foreground text-background"
+                                  : "text-muted-foreground hover:text-foreground"
+                              )}
+                              aria-pressed={shopDepartment === department}
+                            >
+                              {department}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                     <div
                       className={cn(
                         "grid gap-12",
@@ -396,11 +569,12 @@ const Header = () => {
                                 {col.heading}
                               </p>
                             </div>
-                            <ul className="space-y-0.5">
+                            <ul className="grid grid-cols-3 gap-x-8 gap-y-1">
                               {col.links.map((l) => (
                                 <li key={l.label}>
                                   <Link
                                     href={l.to}
+                                    onClick={() => setActiveMenu(null)}
                                     className="group flex items-center gap-2 py-2 text-[13.5px] text-foreground/75 hover:text-foreground transition-colors"
                                   >
                                     <span className="relative">
@@ -431,6 +605,7 @@ const Header = () => {
                       {m.feature && (
                         <Link
                           href={m.feature.to}
+                          onClick={() => setActiveMenu(null)}
                           className="group relative block overflow-hidden rounded-sm bg-secondary aspect-[4/5] animate-fade-up"
                           style={{
                             animationDelay: "200ms",
@@ -545,6 +720,32 @@ const Header = () => {
               >
                 <X className="h-4 w-4" />
               </button>
+            </div>
+            <div className="border-b border-border px-5 py-4">
+              <p className="mb-2 text-[9px] font-semibold uppercase tracking-[0.24em] text-muted-foreground">
+                Shopping for
+              </p>
+              <div
+                className="grid grid-cols-2 border border-border/80 bg-secondary/30 p-1"
+                aria-label="Choose shopping department"
+              >
+                {(["men", "women"] as const).map((department) => (
+                  <button
+                    key={department}
+                    type="button"
+                    onClick={() => selectDepartment(department)}
+                    className={cn(
+                      "px-4 py-2 text-[10px] font-bold uppercase tracking-[0.18em] transition-colors",
+                      shopDepartment === department
+                        ? "bg-foreground text-background"
+                        : "text-muted-foreground"
+                    )}
+                    aria-pressed={shopDepartment === department}
+                  >
+                    {department}
+                  </button>
+                ))}
+              </div>
             </div>
             <nav className="flex-1 overflow-y-auto px-5 py-2">
               {megaMenus.map((m) => {

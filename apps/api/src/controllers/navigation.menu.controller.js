@@ -6,7 +6,10 @@ import {
   deleteNavigationMenuService,
   reorderNavigationMenusService,
 } from '../services/navigation.menu.service.js';
-import { sendErrorResponse, sendSuccessResponse } from '../utils/ApiResponse.util.js';
+import {
+  sendErrorResponse,
+  sendSuccessResponse,
+} from '../utils/ApiResponse.util.js';
 
 export const getNavigationMenusController = async (req, res) => {
   try {
@@ -20,7 +23,11 @@ export const getNavigationMenusController = async (req, res) => {
 export const getAllNavigationMenusAdminController = async (req, res) => {
   try {
     const menus = await getAllNavigationMenusAdminService();
-    sendSuccessResponse(res, menus, 'Admin navigation menus fetched successfully');
+    sendSuccessResponse(
+      res,
+      menus,
+      'Admin navigation menus fetched successfully',
+    );
   } catch (error) {
     sendErrorResponse(res, error.message, error.statusCode || 500);
   }

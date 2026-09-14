@@ -160,6 +160,7 @@ export default function AdminCollabBrandModal({
   });
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setImageError(false);
   }, [formik.values.logo_url]);
 

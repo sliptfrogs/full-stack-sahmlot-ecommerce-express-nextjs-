@@ -1,13 +1,13 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, ReactNode } from "react";
 import { ChevronDown, Check } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 export interface SelectOption {
   value: string | number;
-  label: string;
+  label: ReactNode;
 }
 
 interface CustomSelectProps {
@@ -68,14 +68,14 @@ export function CustomSelect({
         onClick={() => setOpen((prev) => !prev)}
         className={cn(
           "w-full inline-flex items-center justify-between gap-2.5 rounded-none border border-border/80 bg-background px-3.5 text-xs font-mono font-bold uppercase tracking-wider text-foreground shadow-2xs hover:bg-secondary focus:outline-none focus:border-foreground transition-all cursor-pointer",
-          size === "sm" ? "h-8 py-1 px-3 text-[10px]" : "h-10 py-2",
+          size === "sm" ? "h-8 py-1 px-3 text-[10px]" : "min-h-10 py-2",
           open && "border-foreground bg-secondary/50",
           triggerClassName
         )}
       >
-        <span className="truncate">
+        <div className="flex-1 text-left truncate">
           {selectedOption ? selectedOption.label : placeholder}
-        </span>
+        </div>
         <ChevronDown
           className={cn(
             "h-3.5 w-3.5 text-muted-foreground shrink-0 transition-transform duration-200",
@@ -115,7 +115,7 @@ export function CustomSelect({
                       : "text-foreground hover:bg-secondary"
                   )}
                 >
-                  <span className="truncate">{opt.label}</span>
+                  <div className="flex-1 min-w-0">{opt.label}</div>
                   {isSelected && <Check className="h-3.5 w-3.5 shrink-0" />}
                 </button>
               );

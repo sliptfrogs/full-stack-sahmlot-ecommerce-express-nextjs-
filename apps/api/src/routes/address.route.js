@@ -12,7 +12,10 @@ import { handleValidationError } from '../middlewares/handleValidationError.midd
 const addressRouter = Router();
 
 const addressValidation = [
-  body('address_one').notEmpty().withMessage('address_one is required').isString(),
+  body('address_one')
+    .notEmpty()
+    .withMessage('address_one is required')
+    .isString(),
   body('address_two').optional().isString(),
   body('city').notEmpty().withMessage('City is required').isString(),
   body('state').optional().isString(),

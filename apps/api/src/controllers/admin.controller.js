@@ -18,6 +18,10 @@ export const getDashboardController = async (req, res) => {
     const stats = await getDashboardStatsService(filters);
     sendSuccessResponse(res, stats, 'Dashboard stats fetched successfully');
   } catch (error) {
-    sendErrorResponse(res, error.message || 'Failed to fetch stats', error.statusCode || 500);
+    sendErrorResponse(
+      res,
+      error.message || 'Failed to fetch stats',
+      error.statusCode || 500,
+    );
   }
 };

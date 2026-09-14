@@ -30,9 +30,11 @@ export const getCollabBrandById = async (req, res) => {
 export const createCollabBrand = async (req, res) => {
   try {
     const data = await CollabBrandService.createCollabBrand(req.body);
-    res
-      .status(201)
-      .json({ statusCode: 201, message: 'Collab brand created successfully', data });
+    res.status(201).json({
+      statusCode: 201,
+      message: 'Collab brand created successfully',
+      data,
+    });
   } catch (err) {
     res
       .status(err.statusCode || 500)
@@ -44,9 +46,11 @@ export const updateCollabBrand = async (req, res) => {
   try {
     const id = Number(req.params.id);
     const data = await CollabBrandService.updateCollabBrand(id, req.body);
-    res
-      .status(200)
-      .json({ statusCode: 200, message: 'Collab brand updated successfully', data });
+    res.status(200).json({
+      statusCode: 200,
+      message: 'Collab brand updated successfully',
+      data,
+    });
   } catch (err) {
     res
       .status(err.statusCode || 500)
@@ -58,9 +62,11 @@ export const deleteCollabBrand = async (req, res) => {
   try {
     const id = Number(req.params.id);
     const data = await CollabBrandService.deleteCollabBrand(id);
-    res
-      .status(200)
-      .json({ statusCode: 200, message: 'Collab brand deleted successfully', data });
+    res.status(200).json({
+      statusCode: 200,
+      message: 'Collab brand deleted successfully',
+      data,
+    });
   } catch (err) {
     res
       .status(err.statusCode || 500)

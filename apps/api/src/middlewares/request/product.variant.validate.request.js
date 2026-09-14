@@ -98,15 +98,14 @@ export class ProductVariantValidator {
         .isInt({ min: 1 })
         .withMessage('Variant ID must be a positive integer'),
 
-      body()
-        .custom((value, { req }) => {
-          if (!req.body || Object.keys(req.body).length === 0) {
-            throw new Error(
-              'At least one field must be provided in the request body to update. Allowed fields: sku, color, color_hex, size, price_cents, compare_at_price_cents, stock_quantity, image_url, barcode, weight_grams, is_active',
-            );
-          }
-          return true;
-        }),
+      body().custom((value, { req }) => {
+        if (!req.body || Object.keys(req.body).length === 0) {
+          throw new Error(
+            'At least one field must be provided in the request body to update. Allowed fields: sku, color, color_hex, size, price_cents, compare_at_price_cents, stock_quantity, image_url, barcode, weight_grams, is_active',
+          );
+        }
+        return true;
+      }),
 
       body('sku')
         .optional()
@@ -240,6 +239,8 @@ export class ProductVariantValidator {
 // Named export aliases for router middleware
 export const productVariantValidation = ProductVariantValidator.create();
 export const productVariantUpdateValidation = ProductVariantValidator.update();
-export const variantIdParamValidation = ProductVariantValidator.validateIdParam();
-export const productIdParamValidation = ProductVariantValidator.validateProductIdParam();
+export const variantIdParamValidation =
+  ProductVariantValidator.validateIdParam();
+export const productIdParamValidation =
+  ProductVariantValidator.validateProductIdParam();
 export const variantQueryValidation = ProductVariantValidator.validateQuery();

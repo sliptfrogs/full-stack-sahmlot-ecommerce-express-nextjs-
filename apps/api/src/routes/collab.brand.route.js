@@ -24,7 +24,7 @@ collabBrandRouter.post(
   authorizeRoles('ADMIN'),
   CollabBrandRequestValidation,
   handleValidationError,
-  createCollabBrand
+  createCollabBrand,
 );
 
 collabBrandRouter.put(
@@ -33,14 +33,14 @@ collabBrandRouter.put(
   authorizeRoles('ADMIN'),
   CollabBrandRequestValidation,
   handleValidationError,
-  updateCollabBrand
+  updateCollabBrand,
 );
 
 collabBrandRouter.delete(
   '/:id',
   protect,
   authorizeRoles('ADMIN'),
-  deleteCollabBrand
+  deleteCollabBrand,
 );
 
 export default collabBrandRouter;

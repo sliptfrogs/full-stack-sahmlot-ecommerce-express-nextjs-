@@ -9,7 +9,14 @@ import { Category } from '../models/category.model.js';
 import { ProductImage } from '../models/product.image.model.js';
 import { CartItems } from '../models/cart.items.model.js';
 import { Cart } from '../models/cart.model.js';
-import { Brand, Coupon, ProductVariant, Reviews, User, UserProfile } from '../models/index.js';
+import {
+  Brand,
+  Coupon,
+  ProductVariant,
+  Reviews,
+  User,
+  UserProfile,
+} from '../models/index.js';
 import { Op } from 'sequelize';
 
 export const CreateCheckoutService = async (req) => {
@@ -72,7 +79,12 @@ export const CreateCheckoutService = async (req) => {
 
       const [cItem, created] = await CartItems.findOrCreate({
         where: { cart_id: cart.id, product_id: pId },
-        defaults: { cart_id: cart.id, product_id: pId, quantity: qty, price_at_time: 0 },
+        defaults: {
+          cart_id: cart.id,
+          product_id: pId,
+          quantity: qty,
+          price_at_time: 0,
+        },
         transaction: t,
       });
 
@@ -110,11 +122,28 @@ export const CreateCheckoutService = async (req) => {
     const variants = await ProductVariant.findAll({
       where: { product_id: productIds },
       transaction: t,
+      lock: t.LOCK.UPDATE, // Lock to prevent race condition during stock check
     });
 
     products.forEach((p) => {
       p.variants = variants.filter((v) => v.product_id === p.id);
     });
+
+    // 🔴 Stock Validation 🔴
+    for (const cartItem of cartItems) {
+      let activeVariant = null;
+      if (cartItem.variant_id) {
+        activeVariant = variants.find((v) => v.id === cartItem.variant_id);
+      } else {
+        activeVariant = variants.find((v) => v.product_id === cartItem.product_id && v.is_default) || variants.find((v) => v.product_id === cartItem.product_id);
+      }
+
+      if (activeVariant) {
+        if (Number(activeVariant.stock_quantity) < Number(cartItem.quantity)) {
+          throw new ApiError(`Insufficient stock for one or more items.`, 400);
+        }
+      }
+    }
 
     const getUnitPrice = (product, cartItem) => {
       // 1. Prefer product's actual price from Product table (in dollars)
@@ -140,7 +169,7 @@ export const CreateCheckoutService = async (req) => {
         const val = Number(cartItem.price_at_time);
         const qty = Number(cartItem.quantity) || 1;
         // If stored as cents (e.g. 4999), convert to dollars (49.99)
-        return val > 100 ? (val / qty) / 100 : val;
+        return val > 100 ? val / qty / 100 : val;
       }
 
       return 0;
@@ -226,6 +255,7 @@ export const CreateCheckoutService = async (req) => {
       return {
         order_id: order.id,
         product_id: product.id,
+        variant_id: cartItem.variant_id || null,
         price: unitPrice,
         quantity: cartItem.quantity,
       };
@@ -474,7 +504,9 @@ export const GetAllOrdersAdminService = async (filters = {}) => {
     for (const order of rows) {
       if (order.status === 'PENDING' && order.payment?.stripe_session_id) {
         try {
-          const session = await stripe.checkout.sessions.retrieve(order.payment.stripe_session_id);
+          const session = await stripe.checkout.sessions.retrieve(
+            order.payment.stripe_session_id,
+          );
           if (session && session.payment_status === 'paid') {
             await order.update({ status: 'PAID' });
             if (order.payment) {
@@ -485,7 +517,9 @@ export const GetAllOrdersAdminService = async (filters = {}) => {
               });
             }
             order.status = 'PAID';
-            console.log(`✅ Admin Orders: Auto-verified Order #${order.id} as PAID via Stripe API`);
+            console.log(
+              `✅ Admin Orders: Auto-verified Order #${order.id} as PAID via Stripe API`,
+            );
           }
         } catch (err) {
           // Stripe verification warning ignored
@@ -541,7 +575,10 @@ export const UpdateOrderStatusService = async (orderId, newStatus) => {
     const payment = await Payment.findOne({ where: { order_id: orderId } });
     if (payment) {
       if (upperStatus === 'PAID' || upperStatus === 'DELIVERED') {
-        await payment.update({ status: 'PAID', paid_at: payment.paid_at || new Date() });
+        await payment.update({
+          status: 'PAID',
+          paid_at: payment.paid_at || new Date(),
+        });
       } else if (upperStatus === 'CANCELLED') {
         await payment.update({ status: 'CANCELLED' });
       } else if (upperStatus === 'FAILED') {
@@ -554,4 +591,3 @@ export const UpdateOrderStatusService = async (orderId, newStatus) => {
     throw new ApiError(error.message, error.statusCode || 500);
   }
 };
-

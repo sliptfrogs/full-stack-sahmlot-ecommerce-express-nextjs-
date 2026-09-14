@@ -34,6 +34,7 @@ import { customToast } from "@/components/ui/custom-toast";
 
 export type CartItem = {
   productId: string;
+  variantId?: string;
   size: string;
   color: string;
   quantity: number;
@@ -93,13 +94,15 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
       const productsInCart = activeCart?.productsInCart ?? [];
 
       if (Array.isArray(productsInCart)) {
-        const mappedItems: CartItem[] = productsInCart.map((p: any) => ({
+        const mappedItems: CartItem[] = productsInCart.map((p: { id: number, CartItems?: { quantity: number, variant_id?: number }, cart_items?: { quantity: number, variant_id?: number }, quantity?: number }) => ({
           productId: String(p.id),
-          size: "M",
+          variantId: p.CartItems?.variant_id ? String(p.CartItems.variant_id) : undefined,
+          size: "M", // We could map this properly if we fetch variants in context
           color: "Default",
           quantity: Number(p.CartItems?.quantity ?? p.cart_items?.quantity ?? p.quantity ?? 1),
         }));
 
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         setItems(mappedItems);
       }
     }
@@ -110,7 +113,10 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
     if (!isAuthed()) {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) setItems(JSON.parse(raw));
+        if (raw) {
+          // eslint-disable-next-line react-hooks/set-state-in-effect
+          setItems(JSON.parse(raw));
+        }
       } catch { /* ignore */ }
     }
   }, []);
@@ -147,8 +153,9 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
     // product_id is the numeric ID from the API; our internal id is String(apiId)
     if (isAuthed()) {
       const numericId = parseInt(item.productId, 10);
+      const numericVariantId = item.variantId ? parseInt(item.variantId, 10) : undefined;
       if (!isNaN(numericId)) {
-        syncAdd({ product_id: numericId, quantity: item.quantity });
+        syncAdd({ product_id: numericId, quantity: item.quantity, variant_id: numericVariantId });
       }
     }
   }, [openCart, syncAdd]);
@@ -177,11 +184,6 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
   const updateQuantity = useCallback(
     (productId: string, size: string, color: string, qty: number) => {
       setItems((prev) => {
-        const current = prev.find(
-          (p) => p.productId === productId && p.size === size && p.color === color,
-        );
-        const delta = qty - (current?.quantity ?? 0);
-
         return prev
           .map((p) =>
             p.productId === productId && p.size === size && p.color === color

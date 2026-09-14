@@ -15,7 +15,10 @@ export const getCollectionsService = async () => {
 export const createCollectionService = async (req) => {
   try {
     const name = req.collection_name || req.name;
-    const slug = req.collection_slug || req.slug || name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    const slug =
+      req.collection_slug ||
+      req.slug ||
+      name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
     const image_url = req.image_url || null;
 
     const [collection, created] = await Collection.findOrCreate({

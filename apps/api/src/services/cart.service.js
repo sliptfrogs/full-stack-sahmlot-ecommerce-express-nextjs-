@@ -31,6 +31,8 @@ export const AddCart = async (userId, reqBody) => {
       throw new ApiError('Quantity must be a positive integer', 400);
     }
 
+    const variantId = reqBody.variant_id ? Number(reqBody.variant_id) : null;
+
     const product = await Product.findByPk(productId, {
       include: [
         {
@@ -46,21 +48,27 @@ export const AddCart = async (userId, reqBody) => {
       throw new ApiError('Product not found', 404);
     }
 
-    const variant =
-      product.variants?.find((item) => item.is_default === true) ??
-      product.variants?.[0];
+    let variant = null;
+    if (variantId) {
+      variant = product.variants?.find((v) => v.id === variantId);
+      if (!variant) {
+        throw new ApiError('Variant not found for this product', 404);
+      }
+    } else {
+      variant = product.variants?.find((item) => item.is_default === true) ?? product.variants?.[0];
+    }
 
-    const unitPrice = product.price_cents
-      ? Number(product.price_cents)
-      : product.price
-        ? Math.round(Number(product.price) * 100)
-        : variant
-          ? Number(variant.price_cents)
-          : 0;
+    const unitPrice = variant && Number(variant.price_cents) > 0
+      ? Number(variant.price_cents)
+      : product.price_cents
+        ? Number(product.price_cents)
+        : Math.round(Number(product.price || 0) * 100);
 
     if (!Number.isFinite(unitPrice)) {
       throw new ApiError('Product price is invalid', 400);
     }
+
+    const resolvedVariantId = variant ? variant.id : null;
 
     const [cart] = await Cart.findOrCreate({
       where: {
@@ -78,10 +86,12 @@ export const AddCart = async (userId, reqBody) => {
       where: {
         cart_id: cart.id,
         product_id: product.id,
+        variant_id: resolvedVariantId, // Store specific variant!
       },
       defaults: {
         cart_id: cart.id,
         product_id: product.id,
+        variant_id: resolvedVariantId,
         quantity,
         price_at_time: unitPrice * quantity,
       },
@@ -123,10 +133,15 @@ export const GetCartItems = async (userId) => {
           as: 'productsInCart',
 
           through: {
-            attributes: ['quantity', 'price_at_time'],
+            attributes: ['quantity', 'price_at_time', 'variant_id'],
           },
 
           include: [
+            {
+              model: ProductVariant,
+              as: 'variants',
+              required: false,
+            },
             {
               model: Category,
               as: 'category',

@@ -71,7 +71,12 @@ export const refreshTokenController = async (req, res) => {
       ],
     });
 
-    sendSuccessResponse(res, { user, tokens }, 'Token refreshed successfully', 200);
+    sendSuccessResponse(
+      res,
+      { user, tokens },
+      'Token refreshed successfully',
+      200,
+    );
   } catch (error) {
     sendErrorResponse(res, error.message, error.statusCode || 500, error);
   }

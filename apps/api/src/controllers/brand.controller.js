@@ -31,7 +31,9 @@ export const createBrand = async (req, res) => {
   try {
     const name = req.body.brand_name || req.body.name;
     if (!name) {
-      return res.status(400).json({ statusCode: 400, message: 'Brand name is required' });
+      return res
+        .status(400)
+        .json({ statusCode: 400, message: 'Brand name is required' });
     }
     const data = await BrandService.createBrand(name);
     res

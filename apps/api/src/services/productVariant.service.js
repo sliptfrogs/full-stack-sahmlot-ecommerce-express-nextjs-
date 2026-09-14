@@ -186,14 +186,7 @@ export const CreateProductVariantService = async (reqBody = {}) => {
  */
 export const getAllProductVariantsService = async (query = {}) => {
   try {
-    const {
-      product_id,
-      color,
-      size,
-      is_active,
-      page = 1,
-      limit = 20,
-    } = query;
+    const { product_id, color, size, is_active, page = 1, limit = 20 } = query;
 
     const whereClause = {};
 
@@ -362,12 +355,16 @@ export const updateProductVariantService = async (variantId, reqBody = {}) => {
     if (size) {
       const validSizes = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
       if (!validSizes.includes(size)) {
-        throw new ApiError(`Size must be one of: ${validSizes.join(', ')}`, 400);
+        throw new ApiError(
+          `Size must be one of: ${validSizes.join(', ')}`,
+          400,
+        );
       }
     }
 
     // Validate prices if updated
-    const finalPrice = price_cents !== undefined ? Number(price_cents) : variant.price_cents;
+    const finalPrice =
+      price_cents !== undefined ? Number(price_cents) : variant.price_cents;
     const finalComparePrice =
       compare_at_price_cents !== undefined
         ? compare_at_price_cents === null || compare_at_price_cents === ''
@@ -375,7 +372,10 @@ export const updateProductVariantService = async (variantId, reqBody = {}) => {
           : Number(compare_at_price_cents)
         : variant.compare_at_price_cents;
 
-    if (price_cents !== undefined && (!Number.isInteger(finalPrice) || finalPrice < 0)) {
+    if (
+      price_cents !== undefined &&
+      (!Number.isInteger(finalPrice) || finalPrice < 0)
+    ) {
       throw new ApiError('Price must be a non-negative integer in cents', 400);
     }
 
@@ -383,7 +383,10 @@ export const updateProductVariantService = async (variantId, reqBody = {}) => {
       finalComparePrice !== null &&
       (!Number.isInteger(finalComparePrice) || finalComparePrice < 0)
     ) {
-      throw new ApiError('Compare-at price must be a non-negative integer', 400);
+      throw new ApiError(
+        'Compare-at price must be a non-negative integer',
+        400,
+      );
     }
 
     if (finalComparePrice !== null && finalComparePrice < finalPrice) {
@@ -397,21 +400,31 @@ export const updateProductVariantService = async (variantId, reqBody = {}) => {
       {
         sku: sku !== undefined ? sku.trim() : variant.sku,
         color: color !== undefined ? color.trim() : variant.color,
-        color_hex: color_hex !== undefined ? (color_hex?.trim() || null) : variant.color_hex,
+        color_hex:
+          color_hex !== undefined
+            ? color_hex?.trim() || null
+            : variant.color_hex,
         size: size !== undefined ? size : variant.size,
         price_cents: finalPrice,
         compare_at_price_cents: finalComparePrice,
         stock_quantity:
-          stock_quantity !== undefined ? Number(stock_quantity) : variant.stock_quantity,
-        image_url: image_url !== undefined ? (image_url?.trim() || null) : variant.image_url,
-        barcode: barcode !== undefined ? (barcode?.trim() || null) : variant.barcode,
+          stock_quantity !== undefined
+            ? Number(stock_quantity)
+            : variant.stock_quantity,
+        image_url:
+          image_url !== undefined
+            ? image_url?.trim() || null
+            : variant.image_url,
+        barcode:
+          barcode !== undefined ? barcode?.trim() || null : variant.barcode,
         weight_grams:
           weight_grams !== undefined
             ? weight_grams === null
               ? null
               : Number(weight_grams)
             : variant.weight_grams,
-        is_active: is_active !== undefined ? Boolean(is_active) : variant.is_active,
+        is_active:
+          is_active !== undefined ? Boolean(is_active) : variant.is_active,
       },
       { transaction },
     );

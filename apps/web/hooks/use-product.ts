@@ -20,6 +20,7 @@ export type UseProductResult = {
   error: string | null;
 };
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 function extractProductsArray(data: any): ApiProduct[] {
   if (!data) return [];
   if (Array.isArray(data)) return data;
@@ -55,6 +56,7 @@ export const useProduct = (slugOrId: string | null | undefined): UseProductResul
 
   useEffect(() => {
     if (!slugOrId) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setLoading(false);
       return;
     }

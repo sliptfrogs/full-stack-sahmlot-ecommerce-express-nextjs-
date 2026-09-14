@@ -20,10 +20,7 @@ export const createWishlistService = async (rqBody) => {
     });
 
     if (existWishlist) {
-      throw new ApiError(
-        'Product is already in your wishlist',
-        409,
-      );
+      throw new ApiError('Product is already in your wishlist', 409);
     }
 
     await Wishlist.create({
@@ -33,10 +30,7 @@ export const createWishlistService = async (rqBody) => {
     return;
   } catch (error) {
     if (error instanceof UniqueConstraintError) {
-      throw new ApiError(
-        'Product is already in your wishlist',
-        409,
-      );
+      throw new ApiError('Product is already in your wishlist', 409);
     }
     throw new ApiError(error.message, error.statusCode);
   }

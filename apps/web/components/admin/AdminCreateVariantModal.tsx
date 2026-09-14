@@ -60,6 +60,7 @@ const variantSchema = z.object({
         message: "Stock quantity must be a non-negative integer",
       },
     ),
+  file: z.any().optional(),
   imageUrl: z.string().optional(),
 });
 
@@ -86,6 +87,7 @@ export const AdminCreateVariantModal = ({
       priceDollar: "49.99",
       comparePriceDollar: "",
       stockQuantity: "50",
+      file: null,
       imageUrl: "",
     },
     validate: validateWithZod(variantSchema),
@@ -98,6 +100,20 @@ export const AdminCreateVariantModal = ({
         : null;
 
       try {
+        let finalImageUrl = values.imageUrl?.trim() || undefined;
+
+        // If user selected a new file, upload it first to get the URL
+        if (values.file) {
+          const formData = new FormData();
+          formData.append("thumbnail", values.file);
+          const uploadRes = await api.post("/upload", formData, {
+            headers: { "Content-Type": "multipart/form-data" }
+          });
+          if (uploadRes.data?.data?.url) {
+            finalImageUrl = uploadRes.data.data.url;
+          }
+        }
+
         // Post a variant for EVERY selected size in this color
         const variantRequests = values.sizes.map((sz) => {
           const skuForSize = `${values.baseSku.trim()}-${sz}`;
@@ -110,7 +126,7 @@ export const AdminCreateVariantModal = ({
             price_cents: priceCents,
             compare_at_price_cents: comparePriceCents,
             stock_quantity: parseInt(values.stockQuantity, 10) || 0,
-            image_url: values.imageUrl?.trim() || undefined,
+            image_url: finalImageUrl,
             is_active: true,
           });
         });
@@ -183,7 +199,27 @@ export const AdminCreateVariantModal = ({
 
   const productOptions = products.map((p) => ({
     value: String(p.id),
-    label: `#${p.id} — ${p.name} ($${p.price.toFixed(2)})`,
+    label: (
+      <div className="flex items-center gap-2.5">
+        {p.thumbnail_url || p.images?.[0]?.url ? (
+          <img
+            src={p.thumbnail_url || p.images?.[0]?.url}
+            alt={p.title || p.name}
+            className="w-6 h-6 object-cover rounded-none border border-border/50 shrink-0"
+          />
+        ) : (
+          <div className="w-6 h-6 shrink-0 bg-secondary border border-border/50 flex items-center justify-center">
+            <span className="text-[8px] text-muted-foreground uppercase tracking-tighter">N/A</span>
+          </div>
+        )}
+        <div className="flex flex-col truncate leading-tight">
+          <span className="font-bold truncate">{p.title || p.name}</span>
+          <span className="text-[9px] text-muted-foreground tracking-wider uppercase font-mono mt-0.5">
+            #{p.id} — ${p.price?.toFixed(2)}
+          </span>
+        </div>
+      </div>
+    ),
   }));
 
   return (
@@ -441,18 +477,27 @@ export const AdminCreateVariantModal = ({
 
             <div>
               <label className="block font-semibold uppercase tracking-wider text-[11px] text-foreground mb-1">
-                IMAGE URL
+                VARIANT IMAGE
               </label>
-              <input
-                id="imageUrl"
-                name="imageUrl"
-                type="text"
-                value={formik.values.imageUrl}
-                onChange={formik.handleChange}
-                onBlur={formik.handleBlur}
-                placeholder="https://..."
-                className="w-full bg-background border border-border/80 rounded-none px-3.5 py-2 text-foreground text-xs font-mono focus:outline-none focus:border-foreground"
-              />
+              <div className="flex flex-col gap-2">
+                {formik.values.imageUrl && !formik.values.file && (
+                  <img src={formik.values.imageUrl} alt="Preview" className="h-20 w-20 object-cover border border-border/80 rounded-none bg-secondary/50" />
+                )}
+                <input
+                  id="file"
+                  name="file"
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => {
+                    const file = e.currentTarget.files?.[0];
+                    if (file) {
+                      formik.setFieldValue("file", file);
+                      formik.setFieldValue("imageUrl", URL.createObjectURL(file));
+                    }
+                  }}
+                  className="w-full bg-background border border-border/80 rounded-none px-3.5 py-2 text-foreground text-xs font-mono focus:outline-none focus:border-foreground file:mr-4 file:py-1 file:px-3 file:border-0 file:text-xs file:font-semibold file:bg-secondary file:text-secondary-foreground hover:file:bg-secondary/80 cursor-pointer"
+                />
+              </div>
             </div>
           </div>
 

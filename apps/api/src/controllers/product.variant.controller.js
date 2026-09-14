@@ -48,11 +48,7 @@ export const getAllProductVariantsController = async (req, res) => {
       'Product variants retrieved successfully',
     );
   } catch (error) {
-    return sendErrorResponse(
-      res,
-      error.message,
-      error.statusCode || 500,
-    );
+    return sendErrorResponse(res, error.message, error.statusCode || 500);
   }
 };
 
@@ -69,11 +65,7 @@ export const getProductVariantByIdController = async (req, res) => {
       'Product variant retrieved successfully',
     );
   } catch (error) {
-    return sendErrorResponse(
-      res,
-      error.message,
-      error.statusCode || 500,
-    );
+    return sendErrorResponse(res, error.message, error.statusCode || 500);
   }
 };
 
@@ -90,11 +82,7 @@ export const getVariantsByProductIdController = async (req, res) => {
       'Product variants retrieved successfully',
     );
   } catch (error) {
-    return sendErrorResponse(
-      res,
-      error.message,
-      error.statusCode || 500,
-    );
+    return sendErrorResponse(res, error.message, error.statusCode || 500);
   }
 };
 
@@ -111,11 +99,7 @@ export const updateProductVariantController = async (req, res) => {
       'Product variant updated successfully',
     );
   } catch (error) {
-    return sendErrorResponse(
-      res,
-      error.message,
-      error.statusCode || 500,
-    );
+    return sendErrorResponse(res, error.message, error.statusCode || 500);
   }
 };
 
@@ -132,10 +116,6 @@ export const deleteProductVariantController = async (req, res) => {
       'Product variant deleted successfully',
     );
   } catch (error) {
-    return sendErrorResponse(
-      res,
-      error.message,
-      error.statusCode || 500,
-    );
+    return sendErrorResponse(res, error.message, error.statusCode || 500);
   }
 };

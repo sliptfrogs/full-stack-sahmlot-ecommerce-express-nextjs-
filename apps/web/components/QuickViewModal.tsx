@@ -27,7 +27,8 @@ const QuickViewModal = ({ product, onClose }: Props) => {
     if (!product) return;
     const selectedSize = size || product.sizes[0] || "M";
     const selectedColor = color || product.colors[0]?.name || "Default";
-    addItem({ productId: product.id, color: selectedColor, size: selectedSize, quantity: 1 });
+    const defaultVariant = product.variants?.find(v => v.color?.toLowerCase() === selectedColor?.toLowerCase() && v.size?.toLowerCase() === selectedSize?.toLowerCase()) || product.variants?.[0];
+    addItem({ productId: product.id, variantId: defaultVariant?.id ? String(defaultVariant.id) : undefined, color: selectedColor, size: selectedSize, quantity: 1 });
     onClose();
     router.push("/checkout");
   };
@@ -212,7 +213,8 @@ const QuickViewModal = ({ product, onClose }: Props) => {
 
   const handleAdd = () => {
     if (!size) return;
-    addItem({ productId: product.id, color, size, quantity: 1 });
+    const activeVariant = product.variants?.find(v => v.color?.toLowerCase() === color?.toLowerCase() && v.size?.toLowerCase() === size?.toLowerCase()) || product.variants?.[0];
+    addItem({ productId: product.id, variantId: activeVariant?.id ? String(activeVariant.id) : undefined, color, size, quantity: 1 });
     onClose();
   };
 

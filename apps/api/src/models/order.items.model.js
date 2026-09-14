@@ -1,7 +1,8 @@
 import { DataTypes } from 'sequelize';
 import { sequelize } from '../config/SequelizeORM.js';
 import { Order } from './order.model.js';
-import { Product } from './index.js';
+import { Product } from './products.model.js';
+import { ProductVariant } from './product.variant.model.js';
 
 export const OrderItems = sequelize.define(
   'order_items_tb',
@@ -24,6 +25,14 @@ export const OrderItems = sequelize.define(
       allowNull: false,
       references: {
         model: Product,
+        key: 'id',
+      },
+    },
+    variant_id: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+      references: {
+        model: ProductVariant,
         key: 'id',
       },
     },

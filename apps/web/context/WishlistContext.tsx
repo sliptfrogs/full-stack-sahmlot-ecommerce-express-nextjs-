@@ -60,7 +60,10 @@ export const WishlistProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) setLocalIds(JSON.parse(raw));
+      if (raw) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setLocalIds(JSON.parse(raw));
+      }
     } catch { /* ignore */ }
   }, []);
 
@@ -75,7 +78,12 @@ export const WishlistProvider = ({ children }: { children: ReactNode }) => {
   // When not authenticated, fall back to localStorage
   const ids = useMemo(() => {
     if (isAuthed() && Array.isArray(remoteWishlist)) {
-      return remoteWishlist.map((item: any) => String(item.product_id ?? item.id ?? item));
+      return remoteWishlist.map((item: { product_id?: number | string; id?: number | string } | string | number) => {
+        if (typeof item === 'object' && item !== null) {
+          return String(item.product_id ?? item.id);
+        }
+        return String(item);
+      });
     }
     return localIds;
   }, [remoteWishlist, localIds]);

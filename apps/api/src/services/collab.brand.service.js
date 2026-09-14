@@ -4,7 +4,10 @@ import { Brand } from '../models/brand.model.js';
 export class CollabBrandService {
   static async getAllCollabBrands() {
     return await CollabBrand.findAll({
-      order: [['display_order', 'ASC'], ['id', 'DESC']],
+      order: [
+        ['display_order', 'ASC'],
+        ['id', 'DESC'],
+      ],
     });
   }
 

@@ -74,8 +74,11 @@ const ProductCard = ({ product, onQuickView }: Props) => {
     e.stopPropagation();
 
     const defaultSize = sizesList[0] || "M";
+    const defaultVariant = product.variants?.find(v => v.color?.toLowerCase() === selectedColor.toLowerCase() && v.size?.toLowerCase() === defaultSize.toLowerCase()) || product.variants?.[0];
+
     addItem({
       productId: product.id,
+      variantId: defaultVariant?.id ? String(defaultVariant.id) : undefined,
       color: selectedColor,
       size: defaultSize,
       quantity: 1,

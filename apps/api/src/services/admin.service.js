@@ -37,10 +37,7 @@ export const getDashboardStatsService = async (filters = {}) => {
     // ── Order Counts by Status ───────────────────────────────────────────────
     const ordersByStatus = await Order.findAll({
       where: dateFilter,
-      attributes: [
-        'status',
-        [fn('COUNT', col('id')), 'count'],
-      ],
+      attributes: ['status', [fn('COUNT', col('id')), 'count']],
       group: ['status'],
       raw: true,
     });
@@ -50,7 +47,10 @@ export const getDashboardStatsService = async (filters = {}) => {
       return acc;
     }, {});
 
-    const totalOrders = Object.values(orderStatusMap).reduce((a, b) => a + b, 0);
+    const totalOrders = Object.values(orderStatusMap).reduce(
+      (a, b) => a + b,
+      0,
+    );
 
     // ── User Stats ───────────────────────────────────────────────────────────
     const totalUsers = await User.count({ where: dateFilter });
@@ -58,7 +58,11 @@ export const getDashboardStatsService = async (filters = {}) => {
     const newUsersThisMonth = await User.count({
       where: {
         createdAt: {
-          [Op.gte]: new Date(new Date().getFullYear(), new Date().getMonth(), 1),
+          [Op.gte]: new Date(
+            new Date().getFullYear(),
+            new Date().getMonth(),
+            1,
+          ),
         },
       },
     });
@@ -98,8 +102,21 @@ export const getDashboardStatsService = async (filters = {}) => {
         'id',
         'title',
         'thumbnail_url',
-        [fn('COALESCE', fn('SUM', col('orderItems.quantity')), 0), 'total_sold'],
-        [fn('COALESCE', fn('SUM', literal('"orderItems"."price" * "orderItems"."quantity"')), 0), 'total_revenue'],
+        [
+          fn('COALESCE', fn('SUM', col('orderItems.quantity')), 0),
+          'total_sold',
+        ],
+        [
+          fn(
+            'COALESCE',
+            fn(
+              'SUM',
+              literal('"orderItems"."price" * "orderItems"."quantity"'),
+            ),
+            0,
+          ),
+          'total_revenue',
+        ],
       ],
       group: [col('Product.id')],
       order: [[literal('"total_sold"'), 'DESC']],

@@ -16,10 +16,35 @@ const navigationMenuRouter = Router();
 navigationMenuRouter.get('/', getNavigationMenusController);
 
 // Admin routes
-navigationMenuRouter.get('/admin', protect, authorizeRoles('ADMIN'), getAllNavigationMenusAdminController);
-navigationMenuRouter.post('/', protect, authorizeRoles('ADMIN'), createNavigationMenuController);
-navigationMenuRouter.patch('/reorder', protect, authorizeRoles('ADMIN'), reorderNavigationMenusController);
-navigationMenuRouter.patch('/:id', protect, authorizeRoles('ADMIN'), updateNavigationMenuController);
-navigationMenuRouter.delete('/:id', protect, authorizeRoles('ADMIN'), deleteNavigationMenuController);
+navigationMenuRouter.get(
+  '/admin',
+  protect,
+  authorizeRoles('ADMIN'),
+  getAllNavigationMenusAdminController,
+);
+navigationMenuRouter.post(
+  '/',
+  protect,
+  authorizeRoles('ADMIN'),
+  createNavigationMenuController,
+);
+navigationMenuRouter.patch(
+  '/reorder',
+  protect,
+  authorizeRoles('ADMIN'),
+  reorderNavigationMenusController,
+);
+navigationMenuRouter.patch(
+  '/:id',
+  protect,
+  authorizeRoles('ADMIN'),
+  updateNavigationMenuController,
+);
+navigationMenuRouter.delete(
+  '/:id',
+  protect,
+  authorizeRoles('ADMIN'),
+  deleteNavigationMenuController,
+);
 
 export default navigationMenuRouter;

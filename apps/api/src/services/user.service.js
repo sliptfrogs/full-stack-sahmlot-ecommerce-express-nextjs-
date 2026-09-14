@@ -89,9 +89,13 @@ export const updateUserProfileService = async (
 
     const firstNameClean = data.first_name ? data.first_name.trim() : '';
     const lastNameClean = data.last_name ? data.last_name.trim() : '';
-    const phoneClean = data.phone_number !== undefined ? (data.phone_number ? data.phone_number.trim() : '') : undefined;
-    const avatarUrl =
-      cloudinaryUrls?.avatar?.[0] || data.avatar_url;
+    const phoneClean =
+      data.phone_number !== undefined
+        ? data.phone_number
+          ? data.phone_number.trim()
+          : ''
+        : undefined;
+    const avatarUrl = cloudinaryUrls?.avatar?.[0] || data.avatar_url;
 
     if (!profile) {
       profile = await UserProfile.create(

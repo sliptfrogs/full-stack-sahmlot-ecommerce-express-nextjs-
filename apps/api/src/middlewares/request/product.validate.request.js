@@ -56,10 +56,7 @@ export const productValidation = [
     .isString()
     .withMessage('Material must be a string'),
 
-  body('fit')
-    .optional()
-    .isString()
-    .withMessage('Fit must be a string'),
+  body('fit').optional().isString().withMessage('Fit must be a string'),
 
   body('fabric_weight')
     .optional()
@@ -167,10 +164,7 @@ export const productUpdateValidation = [
     .isString()
     .withMessage('Material must be a string'),
 
-  body('fit')
-    .optional()
-    .isString()
-    .withMessage('Fit must be a string'),
+  body('fit').optional().isString().withMessage('Fit must be a string'),
 
   body('fabric_weight')
     .optional()

@@ -13,7 +13,8 @@ export const ChatChannel = sequelize.define(
     name: {
       type: DataTypes.STRING,
       allowNull: true,
-      comment: 'Channel/group name. Null for DM channels (derived from members).',
+      comment:
+        'Channel/group name. Null for DM channels (derived from members).',
     },
     slug: {
       type: DataTypes.STRING,
@@ -54,9 +55,6 @@ export const ChatChannel = sequelize.define(
     timestamps: true,
     createdAt: 'created_at',
     updatedAt: 'updated_at',
-    indexes: [
-      { fields: ['type'] },
-      { fields: ['created_by'] },
-    ],
+    indexes: [{ fields: ['type'] }, { fields: ['created_by'] }],
   },
 );

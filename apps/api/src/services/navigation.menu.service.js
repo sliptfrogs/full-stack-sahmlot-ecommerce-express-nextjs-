@@ -128,7 +128,10 @@ const defaultMegaMenusSeed = [
       {
         heading: 'Featured Collections',
         links: [
-          { label: 'Daily Essentials', to: '/clothing/collections/daily-essentials' },
+          {
+            label: 'Daily Essentials',
+            to: '/clothing/collections/daily-essentials',
+          },
           { label: 'Heritage', to: '/clothing/collections/heritage' },
           { label: "Resort '25", to: '/clothing/collections/resort-25' },
           { label: 'Street Edit', to: '/clothing/collections/street-edit' },
@@ -171,7 +174,10 @@ const defaultMegaMenusSeed = [
 export const getNavigationMenusService = async () => {
   let menus = await NavigationMenu.findAll({
     where: { is_active: true, parent_id: null },
-    order: [['position', 'ASC'], ['id', 'ASC']],
+    order: [
+      ['position', 'ASC'],
+      ['id', 'ASC'],
+    ],
   });
 
   if (menus.length === 0) {
@@ -179,7 +185,10 @@ export const getNavigationMenusService = async () => {
     await NavigationMenu.bulkCreate(defaultMegaMenusSeed);
     menus = await NavigationMenu.findAll({
       where: { is_active: true, parent_id: null },
-      order: [['position', 'ASC'], ['id', 'ASC']],
+      order: [
+        ['position', 'ASC'],
+        ['id', 'ASC'],
+      ],
     });
   }
 
@@ -188,13 +197,19 @@ export const getNavigationMenusService = async () => {
 
 export const getAllNavigationMenusAdminService = async () => {
   let menus = await NavigationMenu.findAll({
-    order: [['position', 'ASC'], ['id', 'ASC']],
+    order: [
+      ['position', 'ASC'],
+      ['id', 'ASC'],
+    ],
   });
 
   if (menus.length === 0) {
     await NavigationMenu.bulkCreate(defaultMegaMenusSeed);
     menus = await NavigationMenu.findAll({
-      order: [['position', 'ASC'], ['id', 'ASC']],
+      order: [
+        ['position', 'ASC'],
+        ['id', 'ASC'],
+      ],
     });
   }
 
@@ -206,7 +221,8 @@ export const createNavigationMenuService = async (data) => {
     throw new ApiError('Label and target URL (to) are required', 400);
   }
 
-  const slug = data.slug || data.label.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  const slug =
+    data.slug || data.label.toLowerCase().replace(/[^a-z0-9]+/g, '-');
   const count = await NavigationMenu.count();
 
   const menu = await NavigationMenu.create({
@@ -240,7 +256,8 @@ export const updateNavigationMenuService = async (id, data) => {
   if (data.slug) updatedFields.slug = data.slug;
   if (data.parent_id !== undefined) updatedFields.parent_id = data.parent_id;
   if (data.target_type) updatedFields.target_type = data.target_type;
-  if (data.target_value !== undefined) updatedFields.target_value = data.target_value;
+  if (data.target_value !== undefined)
+    updatedFields.target_value = data.target_value;
   if (data.to) updatedFields.to = data.to;
   if (data.columns !== undefined) updatedFields.columns = data.columns;
   if (data.feature !== undefined) updatedFields.feature = data.feature;

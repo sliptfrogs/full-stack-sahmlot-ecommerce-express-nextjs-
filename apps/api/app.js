@@ -24,6 +24,7 @@ import { handleStripeWebhook } from './src/webhooks/stripe.webhook.js';
 import pVariantRouter from './src/routes/product.variant.route.js';
 import collabBrandRouter from './src/routes/collab.brand.route.js';
 import navigationMenuRouter from './src/routes/navigation.menu.route.js';
+import uploadRouter from './src/routes/upload.route.js';
 import { seedAdminUser } from './src/config/seedAdmin.js';
 
 import swaggerUi from 'swagger-ui-express';
@@ -92,6 +93,7 @@ app.use(`${ROUTE_URL}/collab-brands`, collabBrandRouter);
 app.use(`${ROUTE_URL}/navigation-menu`, navigationMenuRouter);
 app.use(`${ROUTE_URL}/product`, productRoute);
 app.use(`${ROUTE_URL}/product-variant`, pVariantRouter);
+app.use(`${ROUTE_URL}/upload`, uploadRouter);
 
 // Social
 app.use(`${ROUTE_URL}/like`, likeRoute);
@@ -146,7 +148,9 @@ async function start() {
     const server = app.listen(PORT, '0.0.0.0', () => {
       console.log(`🚀 App running on http://localhost:${PORT}`);
       console.log(`📋 API base: http://localhost:${PORT}/v1/api`);
-      console.log(`💳 Stripe webhook: http://localhost:${PORT}/api/webhooks/stripe`);
+      console.log(
+        `💳 Stripe webhook: http://localhost:${PORT}/api/webhooks/stripe`,
+      );
     });
 
     server.on('error', (error) => {

@@ -3,6 +3,7 @@ import { sequelize } from '../config/SequelizeORM.js';
 import { User } from './user.model.js';
 import { Cart } from './cart.model.js';
 import { Product } from './products.model.js';
+import { ProductVariant } from './product.variant.model.js';
 
 export const CartItems = sequelize.define(
   'cart_items_tb',
@@ -20,6 +21,14 @@ export const CartItems = sequelize.define(
       allowNull: false,
       references: {
         model: Product,
+        key: 'id',
+      },
+    },
+    variant_id: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+      references: {
+        model: ProductVariant,
         key: 'id',
       },
     },

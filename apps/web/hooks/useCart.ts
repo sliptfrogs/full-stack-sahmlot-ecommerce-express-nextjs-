@@ -16,7 +16,7 @@ import { api } from '@/lib/api';
 
 type CartResponse = {
   success: boolean;
-  data: any;
+  data: unknown;
 };
 
 const checkAuthed = () => {
@@ -52,8 +52,8 @@ export const useCartQuery = () => {
 export const useAddToCart = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ product_id, quantity }: { product_id: number; quantity: number }) =>
-      api.post<CartResponse>('/cart/add', { product_id, quantity }).then((r) => r.data.data),
+    mutationFn: ({ product_id, quantity, variant_id }: { product_id: number; quantity: number; variant_id?: number }) =>
+      api.post<CartResponse>('/cart/add', { product_id, quantity, variant_id }).then((r) => r.data.data),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['cart'] }),
   });
 };

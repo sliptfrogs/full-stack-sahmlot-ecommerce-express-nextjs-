@@ -48,7 +48,7 @@ export const useAdminNavMenus = () => {
 export const useCreateNavMenu = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (body: any) => api.post("/navigation-menu", body).then((r) => r.data),
+    mutationFn: (body: unknown) => api.post("/navigation-menu", body).then((r) => r.data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["nav-menus"] });
       queryClient.invalidateQueries({ queryKey: ["admin-nav-menus"] });
@@ -59,7 +59,7 @@ export const useCreateNavMenu = () => {
 export const useUpdateNavMenu = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, ...body }: { id: number; [key: string]: any }) =>
+    mutationFn: ({ id, ...body }: { id: number; [key: string]: unknown }) =>
       api.patch(`/navigation-menu/${id}`, body).then((r) => r.data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["nav-menus"] });

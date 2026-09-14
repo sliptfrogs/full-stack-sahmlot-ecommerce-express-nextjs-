@@ -42,7 +42,9 @@ export const createStripeCheckoutService = async (req) => {
   }
 
   // Load product information
-  const productIds = [...new Set(orderItems.map((item) => Number(item.product_id)))];
+  const productIds = [
+    ...new Set(orderItems.map((item) => Number(item.product_id))),
+  ];
 
   const products = await Product.findAll({
     where: { id: { [Op.in]: productIds } },
@@ -86,9 +88,14 @@ export const createStripeCheckoutService = async (req) => {
     // No discount — show each product line item
     lineItems = orderItems.map((item) => {
       const product = productMap.get(Number(item.product_id));
-      const productData = { name: product?.title || `Product #${item.product_id}` };
+      const productData = {
+        name: product?.title || `Product #${item.product_id}`,
+      };
 
-      if (product?.thumbnail_url && /^https?:\/\//i.test(product.thumbnail_url)) {
+      if (
+        product?.thumbnail_url &&
+        /^https?:\/\//i.test(product.thumbnail_url)
+      ) {
         productData.images = [product.thumbnail_url];
       }
 
@@ -164,7 +171,8 @@ export const createStripeCheckoutService = async (req) => {
       `${process.env.FRONTEND_URL || 'http://localhost:3000'}/payment/success` +
       `?session_id={CHECKOUT_SESSION_ID}&order_id=${order.id}`,
     cancel_url:
-      `${process.env.FRONTEND_URL || 'http://localhost:3000'}/payment/cancel` + `?order_id=${order.id}`,
+      `${process.env.FRONTEND_URL || 'http://localhost:3000'}/payment/cancel` +
+      `?order_id=${order.id}`,
   });
 
   // Update payment with session info (not PAID yet — webhook does that)
@@ -211,7 +219,9 @@ export const getPaymentByOrderService = async (orderId, userId) => {
   // Auto-verify with Stripe API if DB status is PENDING
   if (payment.status === 'PENDING' && payment.stripe_session_id) {
     try {
-      const session = await stripe.checkout.sessions.retrieve(payment.stripe_session_id);
+      const session = await stripe.checkout.sessions.retrieve(
+        payment.stripe_session_id,
+      );
       if (session && session.payment_status === 'paid') {
         await payment.update({
           status: 'PAID',
@@ -219,10 +229,15 @@ export const getPaymentByOrderService = async (orderId, userId) => {
           paid_at: new Date(),
         });
         await order.update({ status: 'PAID' });
-        console.log(`✅ Auto-verified Order #${order.id} & Payment #${payment.id} as PAID via Stripe API`);
+        console.log(
+          `✅ Auto-verified Order #${order.id} & Payment #${payment.id} as PAID via Stripe API`,
+        );
       }
     } catch (err) {
-      console.warn(`Stripe session verification warning for ${payment.stripe_session_id}:`, err.message);
+      console.warn(
+        `Stripe session verification warning for ${payment.stripe_session_id}:`,
+        err.message,
+      );
     }
   }
 
@@ -272,7 +287,10 @@ export const refundPaymentService = async (paymentId) => {
   });
 
   if (refund.status !== 'succeeded' && refund.status !== 'pending') {
-    throw new ApiError(`Stripe refund failed with status: ${refund.status}`, 500);
+    throw new ApiError(
+      `Stripe refund failed with status: ${refund.status}`,
+      500,
+    );
   }
 
   // Update payment status

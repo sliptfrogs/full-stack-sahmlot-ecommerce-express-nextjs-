@@ -70,6 +70,7 @@ const productSchema = z.object({
     message: "Select Men or Women",
   }),
   image: z.string().optional(),
+  file: z.any().optional(),
   description: z.string().optional(),
 });
 
@@ -181,6 +182,7 @@ export const AdminProductModal = ({
       price: initial ? String(initial.price) : "",
       compareAt: initial?.compareAt ? String(initial.compareAt) : "",
       image: initial?.image ?? "",
+      file: null,
       badge: initial?.badge ?? "",
       main_category: initial?.mainCategory ?? "men",
       description: initial?.description ?? "",
@@ -214,44 +216,38 @@ export const AdminProductModal = ({
           ? Math.round(compareAtNum * 100)
           : null;
 
+        const formData = new FormData();
+        formData.append("title", values.name.trim());
+        if (!isEdit) formData.append("slug", values.slug.trim());
+        formData.append("price", priceNum.toString());
+        if (compareAtNum) formData.append("compare_at", compareAtNum.toString());
+        formData.append("price_cents", priceCents.toString());
+        if (compareAtCents) formData.append("compare_at_price_cents", compareAtCents.toString());
+        formData.append("description", values.description?.trim() || "High quality apparel crafted with premium materials.");
+        formData.append("category_id", catId.toString());
+        if (values.main_category) formData.append("main_category", values.main_category.trim());
+        formData.append("brand_id", brandId.toString());
+        if (collId) formData.append("collection_id", collId.toString());
+        
         if (!isEdit) {
-          // Create Product API call with base price & compare_at
-          const apiPayload = {
-            title: values.name.trim(),
-            slug: values.slug.trim(),
-            price: priceNum,
-            compare_at: compareAtNum,
-            price_cents: priceCents,
-            compare_at_price_cents: compareAtCents,
-            description:
-              values.description?.trim() ||
-              "High quality apparel crafted with premium materials.",
-            category_id: catId,
-            main_category: values.main_category?.trim() || null,
-            brand_id: brandId,
-            collection_id: collId,
-            created_by: 1,
-            thumbnail_url: values.image?.trim() || "",
-            status: "ACTIVE" as const,
-            is_featured:
-              values.badge === "New" || values.badge === "Bestseller",
-          };
+          formData.append("created_by", "1");
+          formData.append("status", "ACTIVE");
+          formData.append("is_featured", String(values.badge === "New" || values.badge === "Bestseller"));
+        }
 
-          await api.post("/product", apiPayload);
+        if (values.file) {
+          formData.append("thumbnail", values.file);
+        } else {
+          formData.append("thumbnail_url", values.image?.trim() || "");
+        }
+
+        if (!isEdit) {
+          await api.post("/product", formData, {
+            headers: { "Content-Type": "multipart/form-data" }
+          });
         } else if (initial?.id) {
-          // Update Product API call with base price & compare_at
-          await api.patch(`/product/${initial.id}`, {
-            title: values.name.trim(),
-            description: values.description?.trim() || "",
-            price: priceNum,
-            compare_at: compareAtNum,
-            price_cents: priceCents,
-            compare_at_price_cents: compareAtCents,
-            thumbnail_url: values.image?.trim() || "",
-            category_id: catId,
-            main_category: values.main_category?.trim() || null,
-            brand_id: brandId,
-            collection_id: collId,
+          await api.patch(`/product/${initial.id}`, formData, {
+            headers: { "Content-Type": "multipart/form-data" }
           });
         }
 
@@ -612,18 +608,27 @@ export const AdminProductModal = ({
 
             <div>
               <label className="block font-semibold uppercase tracking-wider text-[11px] text-foreground mb-1">
-                IMAGE URL
+                PRODUCT IMAGE
               </label>
-              <input
-                id="image"
-                name="image"
-                type="text"
-                value={formik.values.image}
-                onChange={formik.handleChange}
-                onBlur={formik.handleBlur}
-                placeholder="https://images.unsplash..."
-                className="w-full bg-background border border-border/80 rounded-none px-3.5 py-2 text-foreground text-xs font-mono focus:outline-none focus:border-foreground"
-              />
+              <div className="flex flex-col gap-2">
+                {formik.values.image && !formik.values.file && (
+                  <img src={formik.values.image} alt="Preview" className="h-20 w-20 object-cover border border-border/80 rounded-none bg-secondary/50" />
+                )}
+                <input
+                  id="file"
+                  name="file"
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => {
+                    const file = e.currentTarget.files?.[0];
+                    if (file) {
+                      formik.setFieldValue("file", file);
+                      formik.setFieldValue("image", URL.createObjectURL(file));
+                    }
+                  }}
+                  className="w-full bg-background border border-border/80 rounded-none px-3.5 py-2 text-foreground text-xs font-mono focus:outline-none focus:border-foreground file:mr-4 file:py-1 file:px-3 file:border-0 file:text-xs file:font-semibold file:bg-secondary file:text-secondary-foreground hover:file:bg-secondary/80 cursor-pointer"
+                />
+              </div>
             </div>
           </div>
 

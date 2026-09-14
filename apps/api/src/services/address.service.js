@@ -61,8 +61,10 @@ export const updateAddressService = async (userId, data) => {
 
   if (!created) {
     await address.update({
-      address_one: data.address_one !== undefined ? data.address_one : address.address_one,
-      address_two: data.address_two !== undefined ? data.address_two : address.address_two,
+      address_one:
+        data.address_one !== undefined ? data.address_one : address.address_one,
+      address_two:
+        data.address_two !== undefined ? data.address_two : address.address_two,
       city: data.city !== undefined ? data.city : address.city,
       state: data.state !== undefined ? data.state : address.state,
       zip_code: data.zip_code !== undefined ? data.zip_code : address.zip_code,

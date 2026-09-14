@@ -71,14 +71,26 @@ export const changePasswordController = async (req, res) => {
     const { old_password, new_password } = req.body;
 
     if (!old_password || !new_password) {
-      return sendErrorResponse(res, 'old_password and new_password are required', 400);
+      return sendErrorResponse(
+        res,
+        'old_password and new_password are required',
+        400,
+      );
     }
 
     if (new_password.length < 8) {
-      return sendErrorResponse(res, 'New password must be at least 8 characters', 400);
+      return sendErrorResponse(
+        res,
+        'New password must be at least 8 characters',
+        400,
+      );
     }
 
-    const result = await changePasswordService(req.user.id, old_password, new_password);
+    const result = await changePasswordService(
+      req.user.id,
+      old_password,
+      new_password,
+    );
     sendSuccessResponse(res, result, 'Password changed successfully');
   } catch (error) {
     sendErrorResponse(res, error.message, error.statusCode || 500);

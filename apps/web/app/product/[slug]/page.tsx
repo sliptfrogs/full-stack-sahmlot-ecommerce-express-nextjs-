@@ -187,6 +187,7 @@ const ProductDetail = () => {
         if (!product) return;
         addItem({
             productId: product.id,
+            variantId: activeVariant?.id ? String(activeVariant.id) : undefined,
             color: color || "Default",
             size: size || "Standard",
             quantity: qty,
@@ -199,6 +200,7 @@ const ProductDetail = () => {
         if (isOutOfStock || !product) return;
         addItem({
             productId: product.id,
+            variantId: activeVariant?.id ? String(activeVariant.id) : undefined,
             color: color || "Default",
             size: size || "Standard",
             quantity: qty,

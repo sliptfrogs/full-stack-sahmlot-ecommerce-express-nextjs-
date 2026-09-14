@@ -1,6 +1,9 @@
 import stripe from '../config/stripe.config.js';
 import { Order } from '../models/order.model.js';
 import { Payment } from '../models/payment.model.js';
+import { OrderItems } from '../models/order.items.model.js';
+import { ProductVariant } from '../models/product.variant.model.js';
+import { sequelize } from '../config/SequelizeORM.js';
 
 export const handleStripeWebhook = async (req, res) => {
   const signature = req.headers['stripe-signature'];
@@ -19,7 +22,9 @@ export const handleStripeWebhook = async (req, res) => {
     );
   } catch (error) {
     console.error('Stripe webhook verification failed:', error.message);
-    return res.status(400).send(`Webhook verification failed: ${error.message}`);
+    return res
+      .status(400)
+      .send(`Webhook verification failed: ${error.message}`);
   }
 
   try {
@@ -53,12 +58,17 @@ export const handleStripeWebhook = async (req, res) => {
         const paymentId = session.metadata?.payment_id;
 
         if (!orderId) {
-          console.error('Missing order_id in Stripe session metadata:', session.id);
+          console.error(
+            'Missing order_id in Stripe session metadata:',
+            session.id,
+          );
           break;
         }
 
         // Update the Order status to PAID
-        const order = await Order.findByPk(orderId);
+        const order = await Order.findByPk(orderId, {
+          include: [{ model: OrderItems, as: 'items' }]
+        });
 
         if (!order) {
           console.error(`Order ${orderId} not found in DB`);
@@ -66,8 +76,34 @@ export const handleStripeWebhook = async (req, res) => {
         }
 
         if (order.status !== 'PAID') {
-          await order.update({ status: 'PAID' });
-          console.log(`✅ Order ${orderId} marked as PAID`);
+          const t = await sequelize.transaction();
+          try {
+            await order.update({ status: 'PAID' }, { transaction: t });
+            console.log(`✅ Order ${orderId} marked as PAID`);
+
+            // Deduct stock safely
+            if (order.items && order.items.length > 0) {
+              for (const item of order.items) {
+                if (item.variant_id) {
+                  const variant = await ProductVariant.findByPk(item.variant_id, {
+                    transaction: t,
+                    lock: t.LOCK.UPDATE,
+                  });
+                  if (variant) {
+                    await variant.update({
+                      stock_quantity: Math.max(0, variant.stock_quantity - item.quantity)
+                    }, { transaction: t });
+                  }
+                }
+              }
+            }
+
+            await t.commit();
+          } catch (err) {
+            await t.rollback();
+            console.error(`❌ Failed to process Order ${orderId} transaction:`, err);
+            break;
+          }
         } else {
           console.log(`Order ${orderId} was already PAID — skipping duplicate`);
         }
@@ -122,7 +158,9 @@ export const handleStripeWebhook = async (req, res) => {
 
           if (order && order.status === 'PENDING') {
             await order.update({ status: 'FAILED' });
-            console.log(`Order ${orderId} marked as FAILED due to session expiry`);
+            console.log(
+              `Order ${orderId} marked as FAILED due to session expiry`,
+            );
           }
         }
 
@@ -147,7 +185,9 @@ export const handleStripeWebhook = async (req, res) => {
 
         console.log('Stripe payment failed:', {
           paymentIntentId: paymentIntent.id,
-          message: paymentIntent.last_payment_error?.message ?? 'Unknown payment error',
+          message:
+            paymentIntent.last_payment_error?.message ??
+            'Unknown payment error',
         });
 
         // Find the payment record by payment_intent_id
@@ -192,7 +232,9 @@ export const handleStripeWebhook = async (req, res) => {
             status: 'PAID',
             paid_at: new Date(),
           });
-          console.log(`Payment (intent: ${paymentIntent.id}) marked as PAID via payment_intent.succeeded`);
+          console.log(
+            `Payment (intent: ${paymentIntent.id}) marked as PAID via payment_intent.succeeded`,
+          );
         }
 
         break;

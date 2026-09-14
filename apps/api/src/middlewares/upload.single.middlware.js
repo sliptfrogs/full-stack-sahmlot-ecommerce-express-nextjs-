@@ -1,9 +1,23 @@
 import multer from 'multer';
-import { Readable } from 'stream';
-import cloudinary from '../config/cloudinary.js';
+import path from 'path';
+import fs from 'fs';
 
-// Multer memory storage
-const storage = multer.memoryStorage();
+// Ensure uploads directory exists
+const uploadDir = path.join(process.cwd(), 'public', 'uploads');
+if (!fs.existsSync(uploadDir)) {
+  fs.mkdirSync(uploadDir, { recursive: true });
+}
+
+// Multer disk storage
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    cb(null, uploadDir);
+  },
+  filename: (req, file, cb) => {
+    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1e9);
+    cb(null, uniqueSuffix + path.extname(file.originalname));
+  },
+});
 
 // Upload only thumbnail file
 export const uploadProductThumbnail = multer({
@@ -11,25 +25,7 @@ export const uploadProductThumbnail = multer({
   limits: { fileSize: 5 * 1024 * 1024 }, // 5 MB
 }).single('thumbnail');
 
-// Helper: upload buffer to Cloudinary
-const uploadBufferToCloudinary = (buffer, folder = 'sneaker-api') => {
-  return new Promise((resolve, reject) => {
-    const stream = cloudinary.uploader.upload_stream(
-      { folder },
-      (error, result) => {
-        if (result) resolve(result);
-        else reject(error);
-      },
-    );
-
-    const readable = new Readable();
-    readable.push(buffer);
-    readable.push(null);
-    readable.pipe(stream);
-  });
-};
-
-// Middleware: upload thumbnail to Cloudinary
+// Middleware: map local files to absolute URLs (kept name for compatibility)
 export const uploadThumbnailToCloudinary = async (req, res, next) => {
   try {
     console.log('=== UPLOAD MIDDLEWARE DEBUG ===');
@@ -41,15 +37,16 @@ export const uploadThumbnailToCloudinary = async (req, res, next) => {
       return next();
     }
 
-    const result = await uploadBufferToCloudinary(req.file.buffer);
+    const baseUrl = process.env.BACKEND_URL || 'http://localhost:3001';
+    const fileUrl = `${baseUrl}/uploads/${req.file.filename}`;
 
     req.cloudinaryUrls = {
-      thumbnail: [result.secure_url],
+      thumbnail: [fileUrl],
     };
 
     next();
   } catch (err) {
-    console.error('Cloudinary upload failed:', err);
+    console.error('Local upload processing failed:', err);
 
     res.status(500).json({
       error: 'Upload failed',

@@ -54,7 +54,15 @@ export const checkoutValidation = [
     .isLength({ max: 100 }),
   body('shipping_state').optional().isString().isLength({ max: 100 }),
   body('shipping_zip_code').optional().isString().isLength({ max: 20 }),
-  body('shipping_country').optional().isString().isLength({ max: 100 }),
+  body('shipping_country')
+    .optional()
+    .isString()
+    .custom((val) => {
+      if (val && !['KH', 'Cambodia'].includes(val)) {
+        throw new Error('Shipping is only available to Cambodia (KH)');
+      }
+      return true;
+    }),
 
   // Optional coupon
   body('coupon_code').optional().isString(),

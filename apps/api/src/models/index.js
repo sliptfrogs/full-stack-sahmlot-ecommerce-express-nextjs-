@@ -22,6 +22,12 @@ import { Collection } from './collection.model.js';
 import { ProductVariant } from './product.variant.model.js';
 import { CollabBrand } from './collab.brand.model.js';
 import { NavigationMenu } from './navigation.menu.model.js';
+import { ChatChannel } from './chat.channel.model.js';
+import { ChatChannelMember } from './chat.channel.member.model.js';
+import { ChatMessage } from './chat.message.model.js';
+import { ChatMessageReaction } from './chat.message.reaction.model.js';
+import { ChatMessageAttachment } from './chat.message.attachment.model.js';
+import { ChatReadReceipt } from './chat.read.receipt.model.js';
 
 /*
 |--------------------------------------------------------------------------
@@ -481,6 +487,133 @@ NavigationMenu.belongsTo(NavigationMenu, {
   as: 'parent',
 });
 
+/* --------------------------------------------------------------------------
+ | Chat relationships
+ | -------------------------------------------------------------------------- */
+
+User.hasMany(ChatChannelMember, {
+  foreignKey: 'user_id',
+  as: 'chatMemberships',
+  onDelete: 'CASCADE',
+  onUpdate: 'CASCADE',
+});
+
+ChatChannelMember.belongsTo(User, {
+  foreignKey: 'user_id',
+  as: 'user',
+});
+
+User.hasMany(ChatMessage, {
+  foreignKey: 'sender_id',
+  as: 'chatMessages',
+  onDelete: 'CASCADE',
+  onUpdate: 'CASCADE',
+});
+
+ChatMessage.belongsTo(User, {
+  foreignKey: 'sender_id',
+  as: 'sender',
+});
+
+ChatChannel.hasMany(ChatChannelMember, {
+  foreignKey: 'channel_id',
+  as: 'memberships',
+  onDelete: 'CASCADE',
+  onUpdate: 'CASCADE',
+});
+
+ChatChannelMember.belongsTo(ChatChannel, {
+  foreignKey: 'channel_id',
+  as: 'channel',
+});
+
+ChatChannel.hasMany(ChatMessage, {
+  foreignKey: 'channel_id',
+  as: 'messages',
+  onDelete: 'CASCADE',
+  onUpdate: 'CASCADE',
+});
+
+ChatMessage.belongsTo(ChatChannel, {
+  foreignKey: 'channel_id',
+  as: 'channel',
+});
+
+ChatMessage.hasMany(ChatMessage, {
+  foreignKey: 'parent_message_id',
+  as: 'replies',
+  onDelete: 'CASCADE',
+  onUpdate: 'CASCADE',
+});
+
+ChatMessage.belongsTo(ChatMessage, {
+  foreignKey: 'parent_message_id',
+  as: 'parentMessage',
+});
+
+ChatMessage.hasMany(ChatMessageReaction, {
+  foreignKey: 'message_id',
+  as: 'reactions',
+  onDelete: 'CASCADE',
+  onUpdate: 'CASCADE',
+});
+
+ChatMessageReaction.belongsTo(ChatMessage, {
+  foreignKey: 'message_id',
+  as: 'message',
+});
+
+ChatMessageReaction.belongsTo(User, {
+  foreignKey: 'user_id',
+  as: 'user',
+});
+
+ChatMessage.hasMany(ChatMessageAttachment, {
+  foreignKey: 'message_id',
+  as: 'attachments',
+  onDelete: 'CASCADE',
+  onUpdate: 'CASCADE',
+});
+
+ChatMessageAttachment.belongsTo(ChatMessage, {
+  foreignKey: 'message_id',
+  as: 'message',
+});
+
+ChatChannel.belongsTo(User, {
+  foreignKey: 'created_by',
+  as: 'creator',
+});
+
+User.belongsToMany(ChatChannel, {
+  through: ChatChannelMember,
+  foreignKey: 'user_id',
+  otherKey: 'channel_id',
+  as: 'chatChannels',
+});
+
+ChatChannel.belongsToMany(User, {
+  through: ChatChannelMember,
+  foreignKey: 'channel_id',
+  otherKey: 'user_id',
+  as: 'members',
+});
+
+ChatReadReceipt.belongsTo(ChatChannel, {
+  foreignKey: 'channel_id',
+  as: 'channel',
+});
+
+ChatReadReceipt.belongsTo(User, {
+  foreignKey: 'user_id',
+  as: 'user',
+});
+
+ChatReadReceipt.belongsTo(ChatMessage, {
+  foreignKey: 'message_id',
+  as: 'message',
+});
+
 export {
   User,
   UserProfile,
@@ -506,4 +639,10 @@ export {
   Collection,
   CollabBrand,
   NavigationMenu,
+  ChatChannel,
+  ChatChannelMember,
+  ChatMessage,
+  ChatMessageReaction,
+  ChatMessageAttachment,
+  ChatReadReceipt,
 };

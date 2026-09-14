@@ -91,10 +91,14 @@ export type ApiOrder = {
   discount_amount?: string;
   payment_method: string;
   email: string;
+  phone?: string;
+  notes?: string;
   shipping_first_name: string;
   shipping_last_name: string;
   shipping_address: string;
   shipping_city: string;
+  shipping_state?: string;
+  shipping_zip_code?: string;
   shipping_country: string;
   items?: {
     product_id: number;

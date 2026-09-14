@@ -162,7 +162,7 @@ export const createStripeCheckoutService = async (req) => {
     },
     success_url:
       `${process.env.FRONTEND_URL || 'http://localhost:3000'}/payment/success` +
-      '?session_id={CHECKOUT_SESSION_ID}',
+      `?session_id={CHECKOUT_SESSION_ID}&order_id=${order.id}`,
     cancel_url:
       `${process.env.FRONTEND_URL || 'http://localhost:3000'}/payment/cancel` + `?order_id=${order.id}`,
   });

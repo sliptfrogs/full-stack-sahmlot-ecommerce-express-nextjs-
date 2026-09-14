@@ -52,7 +52,7 @@ USER node
 
 # Healthcheck to verify the backend server health route
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
-  CMD wget --no-verbose --tries=1 --spider http://localhost:3001/health || exit 1
+  CMD wget --no-verbose --tries=1 --spider http://127.0.0.1:3001/health || exit 1
 
 # Start server in dev mode with nodemon auto-reloading
 CMD ["npm", "run", "dev"]
@@ -98,7 +98,7 @@ USER node
 
 # Healthcheck instruction for container orchestration
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
-  CMD wget --no-verbose --tries=1 --spider http://localhost:3001/health || exit 1
+  CMD wget --no-verbose --tries=1 --spider http://127.0.0.1:3001/health || exit 1
 
 # Direct execution of node app for graceful shutdown signal handling (SIGINT/SIGTERM)
 CMD ["node", "app.js"]

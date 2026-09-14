@@ -69,7 +69,9 @@ export const checkoutSchema = z.object({
   shipping_address: z.string().min(1, "Address is required"),
   shipping_city: z.string().min(1, "City is required"),
   shipping_zip_code: z.string().optional(),
-  shipping_country: z.string().min(1, "Country is required"),
+  shipping_country: z.string().refine((val) => ["KH", "Cambodia"].includes(val), {
+    message: "Shipping is only available to Cambodia (KH)",
+  }),
 });
 
 export type CheckoutSchemaType = z.infer<typeof checkoutSchema>;

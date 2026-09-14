@@ -453,6 +453,16 @@ printf 'NEXT_PUBLIC_API_URL=http://localhost:3001/v1/api\n' > apps/web/.env.loca
 
 Update `apps/api/.env` for your database and external-service credentials.
 
+For Stripe Checkout, replace `STRIPE_SECRET_KEY=sk_test_...` in
+`apps/api/.env` with a real Stripe test-mode secret key. `make dev` does not
+read the root `.env` for API secrets. The root `.env` is used by Docker
+Compose, while `apps/api/.env` is used when the API runs locally. Environment
+files are ignored by Git, so every developer must create their own copies.
+
+Do not send or commit a Stripe secret key. Each developer should use a key from
+their own Stripe test account (or receive it through an approved secret
+manager), then restart `make dev` after changing the file.
+
 ### 2. Start PostgreSQL
 
 ```bash
@@ -624,7 +634,18 @@ Check all three Cloudinary variables and inspect API logs. Placeholder credentia
 - Set the matching `STRIPE_WEBHOOK_SECRET`.
 - Do not move the webhook route below `express.json()`.
 
-### Docker source changes do not appear
+### Stripe Checkout does not open
+
+- For `make dev`, confirm `apps/api/.env` contains a real `sk_test_...` value;
+  changing only the root `.env` does not configure the local API.
+- For `make up`, put the key in the root `.env`, because Compose passes that
+  file to the API container.
+- Check the API terminal for `Payment checkout error`. The browser only
+  redirects after `POST /v1/api/payment/checkout` returns a `checkoutUrl`.
+- Use a Stripe test-mode key and Stripe test card data; never enter a real card
+  while testing.
+
+### Docker changes are not appearing
 
 ```bash
 make rebuild
